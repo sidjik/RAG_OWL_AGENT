@@ -1,7 +1,8 @@
 # Initial research library
 
-This directory contains **30 downloaded English-language research papers** covering
-RAG, graph retrieval, embeddings, vector search, agents and answer evaluation.
+This directory contains **70 downloaded English-language research papers** covering
+RAG, graph retrieval, embeddings, vector search, agents, computer vision, speech,
+document understanding, anomaly detection, time-series forecasting and tabular learning.
 `papers.json` is the ingestion manifest; `catalog.json` records URLs, SHA-256,
 file sizes, page counts and embedded PDF titles. PDFs are under `pdfs/`.
 Versions are pinned in source URLs. These are original source documents, not
@@ -57,3 +58,22 @@ Set `TAVILY_API_KEY` in the local `.env` and recreate `knowledge-mcp` after addi
 Without that key, research returns local evidence plus an explicit unavailable
 status. The agent's web-call and page limits also apply to this combined tool.
 Local passage retrieval remains available if optional HyDE generation fails.
+
+## Expanded subject coverage
+
+The 40-paper expansion complements the original 30 retrieval/agent papers:
+
+| Area | Added PDFs | Examples |
+|---|---:|---|
+| Computer vision | 10 | YOLO, Faster/Mask R-CNN, DETR, SAM, Grounding DINO, CLIP |
+| Speech recognition and synthesis | 7 | Whisper, wav2vec 2.0, HuBERT, Conformer, Tacotron 2, VITS |
+| Industrial visual anomaly detection | 2 | PatchCore, PaDiM |
+| Time series and sensor analysis | 7 | Anomaly Transformer, TimesNet, PatchTST, Informer, TS2Vec |
+| Tabular learning | 3 | XGBoost, TabNet, FT-Transformer |
+| Graph learning | 3 | GraphSAGE, GCN, GAT |
+| PDF/document understanding and OCR | 4 | Donut, LayoutLM, LayoutLMv3, TrOCR |
+| Efficient fine-tuning and inference | 4 | LoRA, QLoRA, FlashAttention, PagedAttention |
+
+All new URLs pin an arXiv version. The manifest contains the local file path and
+paper title; the catalog records SHA-256, byte length and page count. The 70 PDFs
+total 1,167 pages and approximately 164 MiB on disk.

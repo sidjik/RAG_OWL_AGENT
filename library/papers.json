@@ -148,5 +148,205 @@
     "title": "RAGAS: Automated Evaluation of Retrieval Augmented Generation",
     "url": "https://arxiv.org/pdf/2309.15217v1",
     "file": "pdfs/ragas.pdf"
+  },
+  {
+    "title": "You Only Look Once: Unified, Real-Time Object Detection",
+    "url": "https://arxiv.org/pdf/1506.02640v1",
+    "file": "pdfs/yolo.pdf"
+  },
+  {
+    "title": "Faster R-CNN: Towards Real-Time Object Detection with Region Proposal Networks",
+    "url": "https://arxiv.org/pdf/1506.01497v1",
+    "file": "pdfs/faster-rcnn.pdf"
+  },
+  {
+    "title": "Mask R-CNN",
+    "url": "https://arxiv.org/pdf/1703.06870v1",
+    "file": "pdfs/mask-rcnn.pdf"
+  },
+  {
+    "title": "Deep Residual Learning for Image Recognition",
+    "url": "https://arxiv.org/pdf/1512.03385v1",
+    "file": "pdfs/resnet.pdf"
+  },
+  {
+    "title": "An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale",
+    "url": "https://arxiv.org/pdf/2010.11929v1",
+    "file": "pdfs/vision-transformer.pdf"
+  },
+  {
+    "title": "End-to-End Object Detection with Transformers",
+    "url": "https://arxiv.org/pdf/2005.12872v1",
+    "file": "pdfs/detr.pdf"
+  },
+  {
+    "title": "Segment Anything",
+    "url": "https://arxiv.org/pdf/2304.02643v1",
+    "file": "pdfs/segment-anything.pdf"
+  },
+  {
+    "title": "Grounding DINO: Marrying DINO with Grounded Pre-Training for Open-Set Object Detection",
+    "url": "https://arxiv.org/pdf/2303.05499v1",
+    "file": "pdfs/grounding-dino.pdf"
+  },
+  {
+    "title": "Learning Transferable Visual Models From Natural Language Supervision",
+    "url": "https://arxiv.org/pdf/2103.00020v1",
+    "file": "pdfs/clip.pdf"
+  },
+  {
+    "title": "DINOv2: Learning Robust Visual Features without Supervision",
+    "url": "https://arxiv.org/pdf/2304.07193v1",
+    "file": "pdfs/dinov2.pdf"
+  },
+  {
+    "title": "Robust Speech Recognition via Large-Scale Weak Supervision",
+    "url": "https://arxiv.org/pdf/2212.04356v1",
+    "file": "pdfs/whisper.pdf"
+  },
+  {
+    "title": "wav2vec 2.0: A Framework for Self-Supervised Learning of Speech Representations",
+    "url": "https://arxiv.org/pdf/2006.11477v1",
+    "file": "pdfs/wav2vec2.pdf"
+  },
+  {
+    "title": "HuBERT: Self-Supervised Speech Representation Learning by Masked Prediction of Hidden Units",
+    "url": "https://arxiv.org/pdf/2106.07447v1",
+    "file": "pdfs/hubert.pdf"
+  },
+  {
+    "title": "Conformer: Convolution-augmented Transformer for Speech Recognition",
+    "url": "https://arxiv.org/pdf/2005.08100v1",
+    "file": "pdfs/conformer.pdf"
+  },
+  {
+    "title": "Natural TTS Synthesis by Conditioning WaveNet on Mel Spectrogram Predictions",
+    "url": "https://arxiv.org/pdf/1712.05884v1",
+    "file": "pdfs/tacotron2.pdf"
+  },
+  {
+    "title": "FastSpeech 2: Fast and High-Quality End-to-End Text to Speech",
+    "url": "https://arxiv.org/pdf/2006.04558v1",
+    "file": "pdfs/fastspeech2.pdf"
+  },
+  {
+    "title": "Conditional Variational Autoencoder with Adversarial Learning for End-to-End Text-to-Speech",
+    "url": "https://arxiv.org/pdf/2106.06103v1",
+    "file": "pdfs/vits.pdf"
+  },
+  {
+    "title": "Towards Total Recall in Industrial Anomaly Detection",
+    "url": "https://arxiv.org/pdf/2106.08265v1",
+    "file": "pdfs/patchcore.pdf"
+  },
+  {
+    "title": "PaDiM: a Patch Distribution Modeling Framework for Anomaly Detection and Localization",
+    "url": "https://arxiv.org/pdf/2011.08785v1",
+    "file": "pdfs/padim.pdf"
+  },
+  {
+    "title": "Anomaly Transformer: Time Series Anomaly Detection with Association Discrepancy",
+    "url": "https://arxiv.org/pdf/2110.02642v1",
+    "file": "pdfs/anomaly-transformer.pdf"
+  },
+  {
+    "title": "TimesNet: Temporal 2D-Variation Modeling for General Time Series Analysis",
+    "url": "https://arxiv.org/pdf/2210.02186v1",
+    "file": "pdfs/timesnet.pdf"
+  },
+  {
+    "title": "A Time Series is Worth 64 Words: Long-term Forecasting with Transformers",
+    "url": "https://arxiv.org/pdf/2211.14730v1",
+    "file": "pdfs/patchtst.pdf"
+  },
+  {
+    "title": "Are Transformers Effective for Time Series Forecasting?",
+    "url": "https://arxiv.org/pdf/2205.13504v1",
+    "file": "pdfs/dlinear.pdf"
+  },
+  {
+    "title": "Informer: Beyond Efficient Transformer for Long Sequence Time-Series Forecasting",
+    "url": "https://arxiv.org/pdf/2012.07436v1",
+    "file": "pdfs/informer.pdf"
+  },
+  {
+    "title": "Temporal Fusion Transformers for Interpretable Multi-horizon Time Series Forecasting",
+    "url": "https://arxiv.org/pdf/1912.09363v1",
+    "file": "pdfs/temporal-fusion-transformer.pdf"
+  },
+  {
+    "title": "TS2Vec: Towards Universal Representation of Time Series",
+    "url": "https://arxiv.org/pdf/2106.10466v1",
+    "file": "pdfs/ts2vec.pdf"
+  },
+  {
+    "title": "XGBoost: A Scalable Tree Boosting System",
+    "url": "https://arxiv.org/pdf/1603.02754v1",
+    "file": "pdfs/xgboost.pdf"
+  },
+  {
+    "title": "TabNet: Attentive Interpretable Tabular Learning",
+    "url": "https://arxiv.org/pdf/1908.07442v1",
+    "file": "pdfs/tabnet.pdf"
+  },
+  {
+    "title": "Revisiting Deep Learning Models for Tabular Data",
+    "url": "https://arxiv.org/pdf/2106.11959v1",
+    "file": "pdfs/ft-transformer.pdf"
+  },
+  {
+    "title": "Inductive Representation Learning on Large Graphs",
+    "url": "https://arxiv.org/pdf/1706.02216v1",
+    "file": "pdfs/graphsage.pdf"
+  },
+  {
+    "title": "Semi-Supervised Classification with Graph Convolutional Networks",
+    "url": "https://arxiv.org/pdf/1609.02907v1",
+    "file": "pdfs/gcn.pdf"
+  },
+  {
+    "title": "Graph Attention Networks",
+    "url": "https://arxiv.org/pdf/1710.10903v1",
+    "file": "pdfs/gat.pdf"
+  },
+  {
+    "title": "OCR-free Document Understanding Transformer",
+    "url": "https://arxiv.org/pdf/2111.15664v1",
+    "file": "pdfs/donut.pdf"
+  },
+  {
+    "title": "LayoutLM: Pre-training of Text and Layout for Document Image Understanding",
+    "url": "https://arxiv.org/pdf/1912.13318v1",
+    "file": "pdfs/layoutlm.pdf"
+  },
+  {
+    "title": "LayoutLMv3: Pre-training for Document AI with Unified Text and Image Masking",
+    "url": "https://arxiv.org/pdf/2204.08387v1",
+    "file": "pdfs/layoutlmv3.pdf"
+  },
+  {
+    "title": "TrOCR: Transformer-based Optical Character Recognition with Pre-trained Models",
+    "url": "https://arxiv.org/pdf/2109.10282v1",
+    "file": "pdfs/trocr.pdf"
+  },
+  {
+    "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+    "url": "https://arxiv.org/pdf/2106.09685v1",
+    "file": "pdfs/lora.pdf"
+  },
+  {
+    "title": "QLoRA: Efficient Finetuning of Quantized LLMs",
+    "url": "https://arxiv.org/pdf/2305.14314v1",
+    "file": "pdfs/qlora.pdf"
+  },
+  {
+    "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
+    "url": "https://arxiv.org/pdf/2205.14135v1",
+    "file": "pdfs/flashattention.pdf"
+  },
+  {
+    "title": "Efficient Memory Management for Large Language Model Serving with PagedAttention",
+    "url": "https://arxiv.org/pdf/2309.06180v1",
+    "file": "pdfs/pagedattention.pdf"
   }
 ]

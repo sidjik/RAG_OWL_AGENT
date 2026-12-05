@@ -19,7 +19,7 @@ The implementation is written in Python. Source code lives in `src/owl_rag/`.
 | Bounded graph traversal that preserves anonymous expressions | Implemented |
 | OWL MCP over stdio and Streamable HTTP | Implemented |
 | Knowledge MCP: vector search, HyDE, web search and indexing | Implemented; external calls require provider configuration |
-| PDF ingestion and page references | Implemented; 30 local papers, page citations and idempotent startup indexing |
+| PDF ingestion and page references | Implemented; 70 local papers, page citations and idempotent startup indexing |
 | LiteLLM, Qdrant and both MCP servers in Compose | Implemented; configured through a local `.env` |
 | LangGraph ReAct agent and chat API | Implemented; bounded MCP tool loop and source provenance |
 | Open WebUI in Compose | Configured; connects to the agent API |
@@ -117,7 +117,7 @@ flowchart TB
     expansion --> chunks
     knowledge --> web[Tavily / page extraction]
     web --> chunks
-    pdf[PDF library / 30 papers] --> chunks
+    pdf[PDF library / 70 papers] --> chunks
     agent --> traces[Langfuse / optional local tracing]
 ```
 
@@ -267,6 +267,10 @@ scope; it does not establish answer completeness. Exhausting a count budget sets
 graph load.
 
 ## Repository structure and code tour
+
+The bundled [architecture ontology](ontologies/README.md) includes checked external
+documentation links. RDF identifiers remain stable; user-facing sources link to
+related documentation instead of placeholder example.org websites.
 
 ```text
 src/owl_rag/

@@ -68,6 +68,7 @@ class OntologyService:
         return {
             "source": doc.source.model_dump(),
             "iri": iri,
+            "documentation_urls": doc.documentation_urls(iri),
             "types": sorted(map(str, types)),
             "kinds": entity_kinds(types),
             "parents": doc.parents(node),
@@ -96,6 +97,7 @@ class OntologyService:
         return {
             "source": doc.source.model_dump(),
             "node": node,
+            "documentation_urls": doc.documentation_urls(node),
             "direction": direction,
             **page([describe_statement(t).model_dump() for t in triples], offset, limit),
         }
@@ -119,7 +121,14 @@ class OntologyService:
             "mode": mode,
             "hyde_used": hypothesis is not None,
             "embedding_model": index.embedding_model,
-            **page([hit.model_dump() for hit in hits], offset, limit),
+            **page(
+                [
+                    {**hit.model_dump(), "documentation_urls": doc.documentation_urls(hit.iri)}
+                    for hit in hits
+                ],
+                offset,
+                limit,
+            ),
         }
 
     def retrieve_context(
@@ -143,7 +152,14 @@ class OntologyService:
             "options": options.model_dump(),
             "search_total": len(hits),
             "seeds": [
-                {"iri": h.iri, "name": h.name, "score": h.score, "scores": h.scores} for h in seeds
+                {
+                    "iri": h.iri,
+                    "name": h.name,
+                    "score": h.score,
+                    "scores": h.scores,
+                    "documentation_urls": doc.documentation_urls(h.iri),
+                }
+                for h in seeds
             ],
             **graph_context(doc, [hit.iri for hit in seeds], options),
         }

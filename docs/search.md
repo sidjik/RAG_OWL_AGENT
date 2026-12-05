@@ -64,7 +64,7 @@ the queue bounded. Depth and count budgets are described in the
 
 ## External documents and HyDE
 
-The local library contains 30 PDF papers; see [the library guide](../library/README.md).
+The local library contains 70 PDF papers; see [the library guide](../library/README.md).
 The `research_knowledge` tool searches stored PDF/web chunks first. An LLM checks
 whether those passages answer the query. If not, the tool calls Tavily, indexes
 extracted page text and retrieves real passages again. Missing Tavily credentials
@@ -123,3 +123,34 @@ skipped. URL + workspace + chunk_index produce a stable ID. Updates overwrite
 chunks and remove any surplus chunks from the previous version. Replacement is
 not a document-wide transaction and does not yet support multiple concurrent writers.
 The stored SHA-256 covers the indexed text, not the original HTML bytes.
+
+## Readable ontology citations
+
+The bundled architecture ontology includes checked `rdfs:seeAlso` annotations.
+OWL MCP exposes these as `documentation_urls` on entity results, search hits and
+context seeds. The agent links an entity's readable name to related documentation,
+while preserving its original IRI and asserted triples in source metadata.
+Reserved example.org identifiers are never rendered as clickable ontology sources.
+Documentation links are related material, not proof of our custom ontology axioms.
+
+## What the model receives from web search
+
+`knowledge/web.py` calls the official Tavily SDK with `search_depth="advanced"`,
+`include_answer=False` and `include_raw_content="text"`. Tavily returns a URL,
+title, search snippet and extracted page text. We do not forward complete HTML or
+ask the answer model to visit URLs itself.
+
+`KnowledgeService.web_search_and_index` indexes the extracted text, never just the
+snippet or a Tavily-generated answer. Each page is capped at 60,000 characters,
+split into approximately 1,200-character passages with 150-character overlap,
+embedded and saved in Qdrant with URL, title, source type, version and timestamp.
+
+`research_knowledge` first retrieves existing PDF/web passages and asks an LLM
+whether up to five passages (2,000 characters each) contain sufficient evidence.
+If not, and web is allowed/configured, it searches Tavily, indexes the extracted
+text and searches Qdrant again. It returns actual stored passages and metadata.
+The agent receives this structured result as a tool message, with passage text,
+URL, title and citation ID; a URL alone is not the evidence. Tool results are
+bounded by the agent's character budgets before being added to its model context.
+A direct `web_search_and_index` call returns an ingestion report and snippets;
+the agent must retrieve stored passages before treating them as answer evidence.

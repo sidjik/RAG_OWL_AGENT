@@ -1,7 +1,7 @@
 import pytest
 
 from owl_rag.agent.citations import normalize_citations
-from owl_rag.agent.runner import finish_answer
+from owl_rag.agent.runner import Sources, finish_answer
 
 
 @pytest.mark.parametrize("marker", ["【S2‑S6】", "[S2-S6]", "[S2–S6]", "[S2, S3; S4-S6]"])
@@ -41,3 +41,29 @@ def test_numbered_source_catalogue_is_removed_without_losing_following_sections(
     assert "Design recommendations" in answer and "Keep embeddings local." in answer
     assert answer.count("Sources:") == 1
     assert "another bibliography" not in answer
+
+
+def test_ontology_documentation_links_keep_identity_and_normalize_invisible_markers():
+    ledger = Sources()
+    iri = "https://example.org/architecture#Qdrant"
+    ledger.collect(
+        "owl__get_entity",
+        {
+            "source": {"ontology_id": "test"},
+            "iri": iri,
+            "documentation_urls": ["https://qdrant.tech/documentation/"],
+        },
+    )
+    answer, selected = finish_answer("Use Qdrant [\u200bS1].", ledger.entries)
+    assert selected[0]["iri"] == iri
+    assert "[Qdrant](<https://qdrant.tech/documentation/>)" in answer
+    assert "related documentation" in answer
+    assert "example.org" not in answer and "\u200b" not in answer
+    assert "Use Qdrant [1]." in answer
+
+
+def test_placeholder_without_documentation_is_a_readable_name_not_a_fake_link():
+    sources = [{"id": "S1", "type": "ontology", "iri": "https://example.org/onto#Role"}]
+    answer, _ = finish_answer("A role [S1].", sources)
+    assert "1. Role" in answer and "https://example.org" not in answer
+    assert normalize_citations("code\u200bword [\u200bS1]", {"S1"}) == "code\u200bword [S1]"

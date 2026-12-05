@@ -268,5 +268,365 @@
     "bytes": 232499,
     "pages": 8,
     "pdf_title": ""
+  },
+  {
+    "title": "You Only Look Once: Unified, Real-Time Object Detection",
+    "url": "https://arxiv.org/pdf/1506.02640v1",
+    "file": "pdfs/yolo.pdf",
+    "sha256": "3469e880a5401ee6d1a53dcfe61d912c130d2f42473cabcae275e51cfe457f09",
+    "bytes": 5550305,
+    "pages": 9,
+    "pdf_title": ""
+  },
+  {
+    "title": "Faster R-CNN: Towards Real-Time Object Detection with Region Proposal Networks",
+    "url": "https://arxiv.org/pdf/1506.01497v1",
+    "file": "pdfs/faster-rcnn.pdf",
+    "sha256": "9d72de197c6c8e76f32602fc447406d6a43f37b5b019933dd4d873463061a6ef",
+    "bytes": 2368067,
+    "pages": 10,
+    "pdf_title": ""
+  },
+  {
+    "title": "Mask R-CNN",
+    "url": "https://arxiv.org/pdf/1703.06870v1",
+    "file": "pdfs/mask-rcnn.pdf",
+    "sha256": "7de5bdd6997c513e42645d8fd6c6cc69928ff6b6eabafe11a7c1673f79739602",
+    "bytes": 6639424,
+    "pages": 9,
+    "pdf_title": ""
+  },
+  {
+    "title": "Deep Residual Learning for Image Recognition",
+    "url": "https://arxiv.org/pdf/1512.03385v1",
+    "file": "pdfs/resnet.pdf",
+    "sha256": "1e0651b6810ecba34a3dbc5b5b0209226f889004607c1f203540a48d64e5a93a",
+    "bytes": 819383,
+    "pages": 12,
+    "pdf_title": ""
+  },
+  {
+    "title": "An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale",
+    "url": "https://arxiv.org/pdf/2010.11929v1",
+    "file": "pdfs/vision-transformer.pdf",
+    "sha256": "d33feb34fcf7aea256439a7f487197dcbb896e31a9d86e30e37d252672c4da78",
+    "bytes": 3711243,
+    "pages": 21,
+    "pdf_title": ""
+  },
+  {
+    "title": "End-to-End Object Detection with Transformers",
+    "url": "https://arxiv.org/pdf/2005.12872v1",
+    "file": "pdfs/detr.pdf",
+    "sha256": "601f11c3b574f7e36a2c9413412b6ea0283ae4302a1dfc1e0bc87c8dd4d88ec5",
+    "bytes": 7634125,
+    "pages": 26,
+    "pdf_title": ""
+  },
+  {
+    "title": "Segment Anything",
+    "url": "https://arxiv.org/pdf/2304.02643v1",
+    "file": "pdfs/segment-anything.pdf",
+    "sha256": "c6ca524e47200c3e542587ca76ac1dbc89cc67340f948c819250d16fdbd90cfb",
+    "bytes": 15644599,
+    "pages": 30,
+    "pdf_title": ""
+  },
+  {
+    "title": "Grounding DINO: Marrying DINO with Grounded Pre-Training for Open-Set Object Detection",
+    "url": "https://arxiv.org/pdf/2303.05499v1",
+    "file": "pdfs/grounding-dino.pdf",
+    "sha256": "ad9dd23852e4625ab03f2bae991efd61a0478e5f61ad751327f16afdc123cdc9",
+    "bytes": 2052620,
+    "pages": 15,
+    "pdf_title": ""
+  },
+  {
+    "title": "Learning Transferable Visual Models From Natural Language Supervision",
+    "url": "https://arxiv.org/pdf/2103.00020v1",
+    "file": "pdfs/clip.pdf",
+    "sha256": "6478b6e571a7d6fcd846d8ef77bfd60c285f1986abb8f475eedc43de403074f5",
+    "bytes": 6813639,
+    "pages": 48,
+    "pdf_title": "Learning Transferable Visual Models From Natural Language Supervision"
+  },
+  {
+    "title": "DINOv2: Learning Robust Visual Features without Supervision",
+    "url": "https://arxiv.org/pdf/2304.07193v1",
+    "file": "pdfs/dinov2.pdf",
+    "sha256": "ba47279a742327b613f213dfa057bd3715c88142f2fd88437e318a51544cb176",
+    "bytes": 7944724,
+    "pages": 31,
+    "pdf_title": ""
+  },
+  {
+    "title": "Robust Speech Recognition via Large-Scale Weak Supervision",
+    "url": "https://arxiv.org/pdf/2212.04356v1",
+    "file": "pdfs/whisper.pdf",
+    "sha256": "6337bde031b2f237547a977b022f831169a7e05b4d9047f29501166d83594566",
+    "bytes": 1008644,
+    "pages": 28,
+    "pdf_title": ""
+  },
+  {
+    "title": "wav2vec 2.0: A Framework for Self-Supervised Learning of Speech Representations",
+    "url": "https://arxiv.org/pdf/2006.11477v1",
+    "file": "pdfs/wav2vec2.pdf",
+    "sha256": "480195334287138408b4668dddff6d5528307ba8b3cd5d891e186f55d4e83814",
+    "bytes": 738517,
+    "pages": 19,
+    "pdf_title": ""
+  },
+  {
+    "title": "HuBERT: Self-Supervised Speech Representation Learning by Masked Prediction of Hidden Units",
+    "url": "https://arxiv.org/pdf/2106.07447v1",
+    "file": "pdfs/hubert.pdf",
+    "sha256": "3a919c3ede82b15c3c28f648ea8c8ef7417bab533b04f9b2b97a324c9be688d9",
+    "bytes": 374525,
+    "pages": 10,
+    "pdf_title": ""
+  },
+  {
+    "title": "Conformer: Convolution-augmented Transformer for Speech Recognition",
+    "url": "https://arxiv.org/pdf/2005.08100v1",
+    "file": "pdfs/conformer.pdf",
+    "sha256": "4d53a2d87f7b68b3b5a86d8e4301c5092ae61e260f9c76dab48af34faac9a81f",
+    "bytes": 412099,
+    "pages": 5,
+    "pdf_title": ""
+  },
+  {
+    "title": "Natural TTS Synthesis by Conditioning WaveNet on Mel Spectrogram Predictions",
+    "url": "https://arxiv.org/pdf/1712.05884v1",
+    "file": "pdfs/tacotron2.pdf",
+    "sha256": "0b8cc57797d4561da9df3e7ac82e0385e19c578b09353641b0c69b1f05fe4e72",
+    "bytes": 403371,
+    "pages": 5,
+    "pdf_title": ""
+  },
+  {
+    "title": "FastSpeech 2: Fast and High-Quality End-to-End Text to Speech",
+    "url": "https://arxiv.org/pdf/2006.04558v1",
+    "file": "pdfs/fastspeech2.pdf",
+    "sha256": "6cef46a76b83aa8873cabaf57e2dc17420c32dbc5893231705884f994b94321b",
+    "bytes": 1169468,
+    "pages": 11,
+    "pdf_title": ""
+  },
+  {
+    "title": "Conditional Variational Autoencoder with Adversarial Learning for End-to-End Text-to-Speech",
+    "url": "https://arxiv.org/pdf/2106.06103v1",
+    "file": "pdfs/vits.pdf",
+    "sha256": "53508ad4c9208cae10fcff7ac2299243da4619cd1beb6d4f08b562018dcb8708",
+    "bytes": 1973458,
+    "pages": 15,
+    "pdf_title": "Conditional Variational Autoencoder with Adversarial Learning for End-to-End Text-to-Speech"
+  },
+  {
+    "title": "Towards Total Recall in Industrial Anomaly Detection",
+    "url": "https://arxiv.org/pdf/2106.08265v1",
+    "file": "pdfs/patchcore.pdf",
+    "sha256": "24f87987e13bee501275014b49a4e0edd315f0523ed52e2951cfca324375b388",
+    "bytes": 15806789,
+    "pages": 18,
+    "pdf_title": ""
+  },
+  {
+    "title": "PaDiM: a Patch Distribution Modeling Framework for Anomaly Detection and Localization",
+    "url": "https://arxiv.org/pdf/2011.08785v1",
+    "file": "pdfs/padim.pdf",
+    "sha256": "f00a3650715b1478784d93be1ad365e9dbb8bcb7381433404bbaa6b227650bed",
+    "bytes": 1201762,
+    "pages": 7,
+    "pdf_title": ""
+  },
+  {
+    "title": "Anomaly Transformer: Time Series Anomaly Detection with Association Discrepancy",
+    "url": "https://arxiv.org/pdf/2110.02642v1",
+    "file": "pdfs/anomaly-transformer.pdf",
+    "sha256": "296246111568ca1d4c39ba22872354ad64c94c54480c7ed0f610a62ea621d760",
+    "bytes": 8883937,
+    "pages": 15,
+    "pdf_title": ""
+  },
+  {
+    "title": "TimesNet: Temporal 2D-Variation Modeling for General Time Series Analysis",
+    "url": "https://arxiv.org/pdf/2210.02186v1",
+    "file": "pdfs/timesnet.pdf",
+    "sha256": "880757d2bbe2ff1280c7301321a0d52098f3fdbded53dbb95d78329c8ee4d3ff",
+    "bytes": 4058744,
+    "pages": 22,
+    "pdf_title": ""
+  },
+  {
+    "title": "A Time Series is Worth 64 Words: Long-term Forecasting with Transformers",
+    "url": "https://arxiv.org/pdf/2211.14730v1",
+    "file": "pdfs/patchtst.pdf",
+    "sha256": "6fb3096e2eca2c555b340a862b53b6af8729ebaa706959a35be193d7d729b5ff",
+    "bytes": 4025150,
+    "pages": 24,
+    "pdf_title": ""
+  },
+  {
+    "title": "Are Transformers Effective for Time Series Forecasting?",
+    "url": "https://arxiv.org/pdf/2205.13504v1",
+    "file": "pdfs/dlinear.pdf",
+    "sha256": "20d7788c84e98aad556ef7820edb0efdf8fc0e9a1177a8d95a4b8adcbc2be6d1",
+    "bytes": 1997965,
+    "pages": 16,
+    "pdf_title": ""
+  },
+  {
+    "title": "Informer: Beyond Efficient Transformer for Long Sequence Time-Series Forecasting",
+    "url": "https://arxiv.org/pdf/2012.07436v1",
+    "file": "pdfs/informer.pdf",
+    "sha256": "ba7d8393e1abf26f559774b10000b4eb05145a3c4584aa211a79a9471666eb5e",
+    "bytes": 2397410,
+    "pages": 14,
+    "pdf_title": ""
+  },
+  {
+    "title": "Temporal Fusion Transformers for Interpretable Multi-horizon Time Series Forecasting",
+    "url": "https://arxiv.org/pdf/1912.09363v1",
+    "file": "pdfs/temporal-fusion-transformer.pdf",
+    "sha256": "5430ec80e7b376f2bb267efc7f988a319c89429d5677573ec5b03af559622045",
+    "bytes": 2922767,
+    "pages": 14,
+    "pdf_title": "Temporal Fusion Transformers for Interpretable Multi-horizon Time Series Forecasting"
+  },
+  {
+    "title": "TS2Vec: Towards Universal Representation of Time Series",
+    "url": "https://arxiv.org/pdf/2106.10466v1",
+    "file": "pdfs/ts2vec.pdf",
+    "sha256": "fc5751141b8c18c00f349e4c240e35babe67f80148ad18b8d1c71e1a997825e2",
+    "bytes": 1120751,
+    "pages": 20,
+    "pdf_title": ""
+  },
+  {
+    "title": "XGBoost: A Scalable Tree Boosting System",
+    "url": "https://arxiv.org/pdf/1603.02754v1",
+    "file": "pdfs/xgboost.pdf",
+    "sha256": "6efbbcf077f2a0344bddb5777a6cd74263a2860e05e55d4be6ca1db911f7c2b5",
+    "bytes": 944420,
+    "pages": 13,
+    "pdf_title": ""
+  },
+  {
+    "title": "TabNet: Attentive Interpretable Tabular Learning",
+    "url": "https://arxiv.org/pdf/1908.07442v1",
+    "file": "pdfs/tabnet.pdf",
+    "sha256": "4afb6a74eb1099e9a90bf7234bd0fdf458350b216179ece962d74d12c99a547b",
+    "bytes": 2041552,
+    "pages": 17,
+    "pdf_title": ""
+  },
+  {
+    "title": "Revisiting Deep Learning Models for Tabular Data",
+    "url": "https://arxiv.org/pdf/2106.11959v1",
+    "file": "pdfs/ft-transformer.pdf",
+    "sha256": "3a6dfed114dd6d9b9ba44db08e4c94aa5b202a29eb20123bcd0c88cd9c6b6907",
+    "bytes": 1627556,
+    "pages": 23,
+    "pdf_title": ""
+  },
+  {
+    "title": "Inductive Representation Learning on Large Graphs",
+    "url": "https://arxiv.org/pdf/1706.02216v1",
+    "file": "pdfs/graphsage.pdf",
+    "sha256": "926bcd0a52cbcf43456e59060a0b5f001c41ea48234d5137345ad89ef8b5c615",
+    "bytes": 1073861,
+    "pages": 18,
+    "pdf_title": ""
+  },
+  {
+    "title": "Semi-Supervised Classification with Graph Convolutional Networks",
+    "url": "https://arxiv.org/pdf/1609.02907v1",
+    "file": "pdfs/gcn.pdf",
+    "sha256": "f5915f5b72296512e82531186500a9022761198816b5c5fd60eecf7084d178f5",
+    "bytes": 324336,
+    "pages": 10,
+    "pdf_title": ""
+  },
+  {
+    "title": "Graph Attention Networks",
+    "url": "https://arxiv.org/pdf/1710.10903v1",
+    "file": "pdfs/gat.pdf",
+    "sha256": "adb87b7dc472e0ac7df49e997796fcd1701bcd08c79f98354733e1a3c07a46ba",
+    "bytes": 1617172,
+    "pages": 11,
+    "pdf_title": ""
+  },
+  {
+    "title": "OCR-free Document Understanding Transformer",
+    "url": "https://arxiv.org/pdf/2111.15664v1",
+    "file": "pdfs/donut.pdf",
+    "sha256": "6743f93bb65a41f6522a3f64c4e5917d6397dc6fd993586b471c0b76c308b1ea",
+    "bytes": 3631254,
+    "pages": 12,
+    "pdf_title": ""
+  },
+  {
+    "title": "LayoutLM: Pre-training of Text and Layout for Document Image Understanding",
+    "url": "https://arxiv.org/pdf/1912.13318v1",
+    "file": "pdfs/layoutlm.pdf",
+    "sha256": "2e4362ab545c37f4e802afd24346e8d11539dc4480dc68deb45afc4fe9e80d6f",
+    "bytes": 736398,
+    "pages": 13,
+    "pdf_title": ""
+  },
+  {
+    "title": "LayoutLMv3: Pre-training for Document AI with Unified Text and Image Masking",
+    "url": "https://arxiv.org/pdf/2204.08387v1",
+    "file": "pdfs/layoutlmv3.pdf",
+    "sha256": "69976d62a0b4935a4081a86ba8ae4a720d751fc3cef2cd9cb6e6a1ee2299dad7",
+    "bytes": 1134795,
+    "pages": 11,
+    "pdf_title": ""
+  },
+  {
+    "title": "TrOCR: Transformer-based Optical Character Recognition with Pre-trained Models",
+    "url": "https://arxiv.org/pdf/2109.10282v1",
+    "file": "pdfs/trocr.pdf",
+    "sha256": "c49b1a722227899375f2bae3571cb95a7f5b086647d481da7bab260e6ae10399",
+    "bytes": 438751,
+    "pages": 10,
+    "pdf_title": ""
+  },
+  {
+    "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+    "url": "https://arxiv.org/pdf/2106.09685v1",
+    "file": "pdfs/lora.pdf",
+    "sha256": "38a259c1926b724363fcfbd8e5f80fcadf0dd8d9ab6944fea8c00e74fd7590b0",
+    "bytes": 1502998,
+    "pages": 20,
+    "pdf_title": ""
+  },
+  {
+    "title": "QLoRA: Efficient Finetuning of Quantized LLMs",
+    "url": "https://arxiv.org/pdf/2305.14314v1",
+    "file": "pdfs/qlora.pdf",
+    "sha256": "33a4e757c19d6ea8d3cca8958fce8fe405e290272e135c99ee66065c775d5bd1",
+    "bytes": 1065470,
+    "pages": 26,
+    "pdf_title": ""
+  },
+  {
+    "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
+    "url": "https://arxiv.org/pdf/2205.14135v1",
+    "file": "pdfs/flashattention.pdf",
+    "sha256": "be21f20c749ba8443988b479bece93617dd37b214ea9099413f951f756d4104f",
+    "bytes": 2004922,
+    "pages": 31,
+    "pdf_title": ""
+  },
+  {
+    "title": "Efficient Memory Management for Large Language Model Serving with PagedAttention",
+    "url": "https://arxiv.org/pdf/2309.06180v1",
+    "file": "pdfs/pagedattention.pdf",
+    "sha256": "55b3b324d779a67c59dac2519445e3b07c14e6ff5c656fadb47a3d7b5997469e",
+    "bytes": 1459631,
+    "pages": 16,
+    "pdf_title": "Efficient Memory Management for Large Language Model Serving with PagedAttention"
   }
 ]

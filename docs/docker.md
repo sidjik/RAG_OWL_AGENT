@@ -80,7 +80,7 @@ configured for LiteLLM. Inside a container, `localhost` refers to that container
 
 ## Start the services
 
-`knowledge-init` indexes the 30 local PDFs in `library/pdfs/` before Knowledge MCP
+`knowledge-init` indexes the 70 local PDFs in `library/pdfs/` before Knowledge MCP
 starts. With Git LFS, run `git lfs pull` before starting the stack. The first CPU
 indexing run may take several minutes; `docker compose logs -f knowledge-init`
 shows completed papers. Subsequent runs skip unchanged, complete document versions.

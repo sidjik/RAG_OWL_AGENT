@@ -1,7 +1,8 @@
 model_list:
   - model_name: chat
     litellm_params:
-      model: gpt-oss:120b
+      #model: gpt-oss:120b
+      model: deepseek-v4.1-flash:cloud
       custom_llm_provider: ollama_chat
       temperature: 0
       seed: 42

@@ -1,7 +1,8 @@
 # PDF paper library
 
-The library contains 30 locally downloaded English-language research papers about
-RAG, graph retrieval, vector indexes, embeddings, agents and evaluation.
+The library contains 70 locally downloaded English-language research papers about
+RAG, graph retrieval, vector indexes, embeddings, agents, computer vision, speech,
+document understanding, anomaly detection, forecasting and tabular learning.
 See [the library guide](../library/README.md), [manifest](../library/papers.json)
 and [catalog with SHA-256 and page counts](../library/catalog.json).
 

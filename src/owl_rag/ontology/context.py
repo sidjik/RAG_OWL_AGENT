@@ -37,6 +37,9 @@ def graph_context(ontology: Ontology, seeds: list[str], options: ContextOptions)
             continue
         for direction in directions:
             for triple in sorted_triples(ontology.graph, current, direction):
+                # Related documentation is metadata, not a path between domain entities.
+                if triple[1] == RDFS.seeAlso:
+                    continue
                 if triple in seen:
                     continue
                 if len(statements) >= options.max_statements:

@@ -3,7 +3,20 @@
 import re
 
 _DASHES = r"\-‐‑‒–—−"
-_MARKER = re.compile(r"[\[【]\s*(S\d+(?:\s*[,;" + _DASHES + r"]\s*S?\d+)*)\s*[\]】]")
+_SPACE = r"[\s\u200b\u200c\u200d\ufeff]*"
+_MARKER = re.compile(
+    r"[\[【]"
+    + _SPACE
+    + r"(S\d+(?:"
+    + _SPACE
+    + r"[,;"
+    + _DASHES
+    + r"]"
+    + _SPACE
+    + r"S?\d+)*)"
+    + _SPACE
+    + r"[\]】]"
+)
 
 
 def normalize_citations(text: str, valid: set[str]) -> str:

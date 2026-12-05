@@ -74,6 +74,30 @@ class Ontology:
             str(s) for s in self.graph.subjects(RDFS.subClassOf, iri) if isinstance(s, URIRef)
         )
 
+    def documentation_urls(self, iri: str | URIRef) -> list[str]:
+        """Related documentation annotations, never replacements for RDF identifiers."""
+        urls = set()
+        annotations = list(self.graph.predicate_objects(URIRef(iri)))
+        preferred = [(p, v) for p, v in annotations if p == RDFS.seeAlso]
+        for predicate, value in preferred or annotations:
+            if predicate != RDFS.seeAlso and local_name(str(predicate)) != "documentationURL":
+                continue
+            url = str(value)
+            try:
+                parsed = urlsplit(url)
+            except ValueError:
+                continue
+            host = parsed.hostname or ""
+            if parsed.scheme not in {"http", "https"} or not host:
+                continue
+            if any(
+                host == d or host.endswith("." + d)
+                for d in ("example.org", "example.com", "example.net")
+            ):
+                continue
+            urls.add(url)
+        return sorted(urls)
+
 
 def local_name(iri: str | URIRef) -> str:
     value = str(iri).rstrip("/")

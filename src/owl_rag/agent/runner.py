@@ -6,6 +6,7 @@ import re
 from copy import deepcopy
 from pathlib import Path
 from typing import Any, Protocol, TypedDict
+from urllib.parse import urlsplit
 
 import litellm
 from langgraph.graph import END, START, StateGraph
@@ -199,6 +200,16 @@ class Sources:
                 )
             has_evidence = bool(data.get("items") or data.get("statements") or data.get("iri"))
             if has_evidence:
+                documentation = data.get("documentation_urls", [])
+                if not documentation:
+                    documentation = next(
+                        (
+                            item.get("documentation_urls", [])
+                            for item in (data.get("seeds") or data.get("items") or [])
+                            if isinstance(item, dict) and item.get("iri") == resource
+                        ),
+                        [],
+                    )
                 key = json_text([tool, data])
                 found.append(
                     self._add(
@@ -207,6 +218,10 @@ class Sources:
                             "type": "ontology",
                             "title": resource or source["ontology_id"],
                             "iri": resource,
+                            "url": documentation[0] if documentation else None,
+                            "reference_type": "related_documentation"
+                            if documentation
+                            else "ontology",
                             "source": source,
                             "tool": tool,
                             "evidence": data,
@@ -298,7 +313,8 @@ def finish_answer(
     pages: dict[tuple, int] = {}
     for source in selected:
         target = source.get("url") or source.get("iri")
-        key = (target or source["id"], source.get("page"))
+        ontology = source.get("type") == "ontology"
+        key = ((source.get("iri") if ontology else target) or source["id"], source.get("page"))
         if key in pages:
             numbers[source["id"]] = pages[key]
             continue
@@ -306,13 +322,22 @@ def finish_answer(
         pages[key] = number
         numbers[source["id"]] = number
         label = str(source.get("title") or target or source["id"])
-        if source.get("type") == "ontology" and target:
-            label = str(target).rsplit("#", 1)[-1].rsplit("/", 1)[-1]
+        if ontology and source.get("iri"):
+            label = str(source["iri"]).rsplit("#", 1)[-1].rsplit("/", 1)[-1]
         # Keep untrusted document titles from introducing Markdown links or HTML.
         label = re.sub(r"[\[\]<>\r\n]", " ", label)[:180]
         link = str(target or "")
+        if ontology:
+            host = urlsplit(link).hostname or ""
+            if any(
+                host == d or host.endswith("." + d)
+                for d in ("example.org", "example.com", "example.net")
+            ):
+                link = ""
         if link.startswith(("http://", "https://")) and not re.search(r"[\s<>]", link):
             label = f"[{label}](<{link}>)"
+        if ontology and source.get("url"):
+            label += " — related documentation"
         page = f", page {source['page']}" if source.get("page") else ""
         lines.append(f"{number}. {label}{page}")
     draft = re.sub(r"\[(S\d+)\]", lambda m: f"[{numbers[m[1]]}]", draft)

@@ -93,3 +93,26 @@ def test_registry_pages_and_blank_navigation(minimal, search_ontology):
         service.list_classes("missing")
     with pytest.raises(ValueError, match="Duplicate"):
         OntologyService([minimal, minimal])
+
+
+def test_documentation_annotations_are_exposed_without_connecting_entities(minimal):
+    from owl_rag.common.models import ContextOptions
+    from owl_rag.ontology.context import graph_context
+
+    computer = URIRef("https://example.org/demo/Computer")
+    unrelated = URIRef("urn:Unrelated")
+    url = URIRef("https://qdrant.tech/documentation/")
+    minimal.graph.add((computer, RDFS.seeAlso, url))
+    minimal.graph.add((unrelated, RDFS.seeAlso, url))
+    service = OntologyService([minimal])
+    assert service.get_entity("demo", str(computer))["documentation_urls"] == [str(url)]
+    assert service.search_entities("demo", "Computer")["items"][0]["documentation_urls"] == [
+        str(url)
+    ]
+    context = service.retrieve_context("demo", "Computer")
+    assert context["seeds"][0]["documentation_urls"] == [str(url)]
+    traversed = graph_context(minimal, [str(computer)], ContextOptions(max_depth=4))
+    assert str(unrelated) not in [n["node"]["value"] for n in traversed["nodes"]]
+    assert not any(
+        t["statement"]["predicate"] == str(RDFS.seeAlso) for t in traversed["statements"]
+    )

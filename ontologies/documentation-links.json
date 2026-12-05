@@ -1,0 +1,831 @@
+{
+  "original_triples": 2413,
+  "triples": 2787,
+  "entities_with_verified_links": 236,
+  "links": {
+    "https://ai.google.dev/gemini-api/docs": {
+      "status": 200,
+      "resolved_url": "https://aistudio.google.com/docs",
+      "verified": true
+    },
+    "https://airflow.apache.org/docs/": {
+      "status": 200,
+      "resolved_url": "https://airflow.apache.org/docs/",
+      "verified": true
+    },
+    "https://api-docs.deepseek.com/": {
+      "status": 200,
+      "resolved_url": "https://api-docs.deepseek.com/",
+      "verified": true
+    },
+    "https://argo-workflows.readthedocs.io/": {
+      "status": 200,
+      "resolved_url": "https://argo-workflows.readthedocs.io/en/release-4.1/",
+      "verified": true
+    },
+    "https://catboost.ai/": {
+      "status": 200,
+      "resolved_url": "https://catboost.ai/docs/en/",
+      "verified": true
+    },
+    "https://clear.ml/docs/": {
+      "status": 200,
+      "resolved_url": "https://clear.ml/docs/latest/docs/",
+      "verified": true
+    },
+    "https://clickhouse.com/docs": {
+      "status": 200,
+      "resolved_url": "https://clickhouse.com/docs",
+      "verified": true
+    },
+    "https://cloud.google.com/compute/docs": {
+      "status": 200,
+      "resolved_url": "https://docs.cloud.google.com/compute/docs",
+      "verified": true
+    },
+    "https://cloud.google.com/kubernetes-engine/docs": {
+      "status": 200,
+      "resolved_url": "https://docs.cloud.google.com/kubernetes-engine/docs",
+      "verified": true
+    },
+    "https://cloud.google.com/run/docs": {
+      "status": 200,
+      "resolved_url": "https://docs.cloud.google.com/run/docs",
+      "verified": true
+    },
+    "https://cloud.google.com/sql/docs": {
+      "status": 200,
+      "resolved_url": "https://docs.cloud.google.com/sql/docs",
+      "verified": true
+    },
+    "https://cloud.google.com/storage/docs": {
+      "status": 200,
+      "resolved_url": "https://docs.cloud.google.com/storage/docs",
+      "verified": true
+    },
+    "https://cloud.google.com/vertex-ai/docs": {
+      "status": 200,
+      "resolved_url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform",
+      "verified": true
+    },
+    "https://console.groq.com/docs": {
+      "status": 200,
+      "resolved_url": "https://console.groq.com/docs/overview",
+      "verified": true
+    },
+    "https://dev.mysql.com/doc/": {
+      "status": 403,
+      "resolved_url": "https://dev.mysql.com/doc/",
+      "verified": false
+    },
+    "https://developer.hashicorp.com/terraform/docs": {
+      "status": 200,
+      "resolved_url": "https://developer.hashicorp.com/terraform/docs",
+      "verified": true
+    },
+    "https://developers.cloudflare.com/ai-gateway/": {
+      "status": 200,
+      "resolved_url": "https://developers.cloudflare.com/ai-gateway/",
+      "verified": true
+    },
+    "https://developers.cloudflare.com/r2/": {
+      "status": 200,
+      "resolved_url": "https://developers.cloudflare.com/r2/",
+      "verified": true
+    },
+    "https://developers.openai.com/api/reference/overview": {
+      "status": 200,
+      "resolved_url": "https://developers.openai.com/api/reference/overview",
+      "verified": true
+    },
+    "https://doc.traefik.io/traefik/": {
+      "status": 200,
+      "resolved_url": "https://doc.traefik.io/traefik/",
+      "verified": true
+    },
+    "https://docling-project.github.io/docling/": {
+      "status": 200,
+      "resolved_url": "https://docling-project.github.io/docling/",
+      "verified": true
+    },
+    "https://docs.ansible.com/": {
+      "status": 200,
+      "resolved_url": "https://docs.ansible.com/",
+      "verified": true
+    },
+    "https://docs.aws.amazon.com/bedrock/": {
+      "status": 200,
+      "resolved_url": "https://docs.aws.amazon.com/bedrock/",
+      "verified": true
+    },
+    "https://docs.aws.amazon.com/ec2/": {
+      "status": 200,
+      "resolved_url": "https://docs.aws.amazon.com/ec2/",
+      "verified": true
+    },
+    "https://docs.aws.amazon.com/ecs/": {
+      "status": 200,
+      "resolved_url": "https://docs.aws.amazon.com/ecs/",
+      "verified": true
+    },
+    "https://docs.aws.amazon.com/eks/": {
+      "status": 200,
+      "resolved_url": "https://docs.aws.amazon.com/eks/",
+      "verified": true
+    },
+    "https://docs.aws.amazon.com/lambda/": {
+      "status": 200,
+      "resolved_url": "https://docs.aws.amazon.com/lambda/",
+      "verified": true
+    },
+    "https://docs.aws.amazon.com/rds/": {
+      "status": 200,
+      "resolved_url": "https://docs.aws.amazon.com/rds/",
+      "verified": true
+    },
+    "https://docs.aws.amazon.com/s3/": {
+      "status": 200,
+      "resolved_url": "https://docs.aws.amazon.com/s3/",
+      "verified": true
+    },
+    "https://docs.aws.amazon.com/sagemaker/": {
+      "status": 200,
+      "resolved_url": "https://docs.aws.amazon.com/sagemaker/",
+      "verified": true
+    },
+    "https://docs.aws.amazon.com/sqs/": {
+      "status": 200,
+      "resolved_url": "https://docs.aws.amazon.com/sqs/",
+      "verified": true
+    },
+    "https://docs.bentoml.com/": {
+      "status": "ConnectError",
+      "verified": false
+    },
+    "https://docs.celeryq.dev/": {
+      "status": 200,
+      "resolved_url": "https://docs.celeryq.dev/en/stable/",
+      "verified": true
+    },
+    "https://docs.ceph.com/": {
+      "status": 200,
+      "resolved_url": "https://docs.ceph.com/en/latest/",
+      "verified": true
+    },
+    "https://docs.cohere.com/": {
+      "status": 200,
+      "resolved_url": "https://docs.cohere.com/",
+      "verified": true
+    },
+    "https://docs.dagster.io/": {
+      "status": 200,
+      "resolved_url": "https://dagster.io/docs",
+      "verified": true
+    },
+    "https://docs.dask.org/": {
+      "status": 200,
+      "resolved_url": "https://docs.dask.org/en/stable/",
+      "verified": true
+    },
+    "https://docs.dbos.dev/": {
+      "status": 200,
+      "resolved_url": "https://docs.dbos.dev/",
+      "verified": true
+    },
+    "https://docs.djangoproject.com/": {
+      "status": 200,
+      "resolved_url": "https://docs.djangoproject.com/en/6.1/",
+      "verified": true
+    },
+    "https://docs.docker.com/": {
+      "status": 200,
+      "resolved_url": "https://docs.docker.com/",
+      "verified": true
+    },
+    "https://docs.docker.com/compose/": {
+      "status": 200,
+      "resolved_url": "https://docs.docker.com/compose/",
+      "verified": true
+    },
+    "https://docs.haystack.deepset.ai/": {
+      "status": 200,
+      "resolved_url": "https://docs.haystack.deepset.ai/",
+      "verified": true
+    },
+    "https://docs.influxdata.com/": {
+      "status": 200,
+      "resolved_url": "https://docs.influxdata.com/",
+      "verified": true
+    },
+    "https://docs.jax.dev/": {
+      "status": 200,
+      "resolved_url": "https://docs.jax.dev/en/latest/",
+      "verified": true
+    },
+    "https://docs.k3s.io/": {
+      "status": 200,
+      "resolved_url": "https://docs.k3s.io/",
+      "verified": true
+    },
+    "https://docs.konghq.com/": {
+      "status": 200,
+      "resolved_url": "https://developer.konghq.com/",
+      "verified": true
+    },
+    "https://docs.langchain.com/": {
+      "status": 200,
+      "resolved_url": "https://docs.langchain.com/",
+      "verified": true
+    },
+    "https://docs.langchain.com/oss/python/langgraph/": {
+      "status": 200,
+      "resolved_url": "https://docs.langchain.com/oss/python/langgraph/overview",
+      "verified": true
+    },
+    "https://docs.litellm.ai/docs/": {
+      "status": 200,
+      "resolved_url": "https://docs.litellm.ai/docs/",
+      "verified": true
+    },
+    "https://docs.litellm.ai/docs/simple_proxy": {
+      "status": 200,
+      "resolved_url": "https://docs.litellm.ai/docs/simple_proxy",
+      "verified": true
+    },
+    "https://docs.litestar.dev/": {
+      "status": 200,
+      "resolved_url": "https://docs.litestar.dev/",
+      "verified": true
+    },
+    "https://docs.llamaindex.ai/": {
+      "status": 200,
+      "resolved_url": "https://developers.llamaindex.ai/python/framework/",
+      "verified": true
+    },
+    "https://docs.mistral.ai/": {
+      "status": 200,
+      "resolved_url": "https://docs.mistral.ai/",
+      "verified": true
+    },
+    "https://docs.nats.io/": {
+      "status": 200,
+      "resolved_url": "https://docs.nats.io/",
+      "verified": true
+    },
+    "https://docs.nestjs.com/": {
+      "status": 200,
+      "resolved_url": "https://docs.nestjs.com/",
+      "verified": true
+    },
+    "https://docs.nvidia.com/cuda/cuda-c-programming-guide/": {
+      "status": 404,
+      "resolved_url": "https://docs.nvidia.com/cuda/cuda-c-programming-guide/",
+      "verified": false
+    },
+    "https://docs.nvidia.com/deeplearning/tensorrt/": {
+      "status": 200,
+      "resolved_url": "https://docs.nvidia.com/deeplearning/tensorrt/latest/index.html",
+      "verified": true
+    },
+    "https://docs.nvidia.com/deeplearning/triton-inference-server/": {
+      "status": 200,
+      "resolved_url": "https://docs.nvidia.com/deeplearning/triton-inference-server/",
+      "verified": true
+    },
+    "https://docs.ollama.com/": {
+      "status": 200,
+      "resolved_url": "https://docs.ollama.com/",
+      "verified": true
+    },
+    "https://docs.opensearch.org/": {
+      "status": 200,
+      "resolved_url": "https://docs.opensearch.org/latest/index.html",
+      "verified": true
+    },
+    "https://docs.openvino.ai/": {
+      "status": 200,
+      "resolved_url": "https://docs.openvino.ai/2026/index.html",
+      "verified": true
+    },
+    "https://docs.pinecone.io/": {
+      "status": 200,
+      "resolved_url": "https://docs.pinecone.io/home",
+      "verified": true
+    },
+    "https://docs.podman.io/": {
+      "status": 200,
+      "resolved_url": "https://docs.podman.io/en/latest/",
+      "verified": true
+    },
+    "https://docs.pola.rs/": {
+      "status": 200,
+      "resolved_url": "https://docs.pola.rs/",
+      "verified": true
+    },
+    "https://docs.prefect.io/": {
+      "status": 200,
+      "resolved_url": "https://www.prefect.io/docs/v3/get-started",
+      "verified": true
+    },
+    "https://docs.ray.io/": {
+      "status": 200,
+      "resolved_url": "https://docs.ray.io/en/latest/",
+      "verified": true
+    },
+    "https://docs.ray.io/en/latest/serve/": {
+      "status": 200,
+      "resolved_url": "https://docs.ray.io/en/latest/serve/",
+      "verified": true
+    },
+    "https://docs.sglang.ai/": {
+      "status": 200,
+      "resolved_url": "https://docs.sglang.io/",
+      "verified": true
+    },
+    "https://docs.spring.io/spring-boot/": {
+      "status": 200,
+      "resolved_url": "https://docs.spring.io/spring-boot/",
+      "verified": true
+    },
+    "https://docs.streamlit.io/": {
+      "status": 200,
+      "resolved_url": "https://docs.streamlit.io/",
+      "verified": true
+    },
+    "https://docs.temporal.io/": {
+      "status": 200,
+      "resolved_url": "https://docs.temporal.io/",
+      "verified": true
+    },
+    "https://docs.together.ai/": {
+      "status": 200,
+      "resolved_url": "https://docs.together.ai/intro",
+      "verified": true
+    },
+    "https://docs.trychroma.com/": {
+      "status": 200,
+      "resolved_url": "https://docs.trychroma.com/docs/overview/introduction",
+      "verified": true
+    },
+    "https://docs.ubuntu.com/server/": {
+      "status": 404,
+      "resolved_url": "https://docs.ubuntu.com/server/",
+      "verified": false
+    },
+    "https://docs.unstructured.io/": {
+      "status": 200,
+      "resolved_url": "https://docs.unstructured.io/transform/first-request",
+      "verified": true
+    },
+    "https://docs.unstructured.io/open-source/core-functionality/partitioning": {
+      "status": 200,
+      "resolved_url": "https://docs.unstructured.io/open-source/core-functionality/partitioning",
+      "verified": true
+    },
+    "https://docs.vllm.ai/": {
+      "status": 200,
+      "resolved_url": "https://docs.vllm.ai/en/latest/",
+      "verified": true
+    },
+    "https://docs.weaviate.io/": {
+      "status": 200,
+      "resolved_url": "https://docs.weaviate.io/weaviate",
+      "verified": true
+    },
+    "https://dramatiq.io/": {
+      "status": 200,
+      "resolved_url": "https://dramatiq.io/",
+      "verified": true
+    },
+    "https://dspy.ai/": {
+      "status": 200,
+      "resolved_url": "https://dspy.ai/current/",
+      "verified": true
+    },
+    "https://duckdb.org/docs/": {
+      "status": 200,
+      "resolved_url": "https://duckdb.org/docs/",
+      "verified": true
+    },
+    "https://dvc.org/doc": {
+      "status": 200,
+      "resolved_url": "https://doc.dvc.org",
+      "verified": true
+    },
+    "https://en.wikipedia.org/wiki/API": {
+      "status": 403,
+      "resolved_url": "https://en.wikipedia.org/wiki/API",
+      "verified": false
+    },
+    "https://en.wikipedia.org/wiki/Central_processing_unit": {
+      "status": 403,
+      "resolved_url": "https://en.wikipedia.org/wiki/Central_processing_unit",
+      "verified": false
+    },
+    "https://en.wikipedia.org/wiki/Computer": {
+      "status": 403,
+      "resolved_url": "https://en.wikipedia.org/wiki/Computer",
+      "verified": false
+    },
+    "https://en.wikipedia.org/wiki/Computer_hardware": {
+      "status": 403,
+      "resolved_url": "https://en.wikipedia.org/wiki/Computer_hardware",
+      "verified": false
+    },
+    "https://en.wikipedia.org/wiki/Database": {
+      "status": 403,
+      "resolved_url": "https://en.wikipedia.org/wiki/Database",
+      "verified": false
+    },
+    "https://en.wikipedia.org/wiki/Graphics_processing_unit": {
+      "status": 403,
+      "resolved_url": "https://en.wikipedia.org/wiki/Graphics_processing_unit",
+      "verified": false
+    },
+    "https://en.wikipedia.org/wiki/Server_(computing)": {
+      "status": 403,
+      "resolved_url": "https://en.wikipedia.org/wiki/Server_(computing)",
+      "verified": false
+    },
+    "https://expressjs.com/": {
+      "status": 200,
+      "resolved_url": "https://expressjs.com/",
+      "verified": true
+    },
+    "https://fastapi.tiangolo.com/": {
+      "status": 200,
+      "resolved_url": "https://fastapi.tiangolo.com/",
+      "verified": true
+    },
+    "https://flask.palletsprojects.com/": {
+      "status": 200,
+      "resolved_url": "https://flask.palletsprojects.com/en/stable/",
+      "verified": true
+    },
+    "https://garagehq.deuxfleurs.fr/documentation/": {
+      "status": 200,
+      "resolved_url": "https://garagehq.deuxfleurs.fr/documentation/",
+      "verified": true
+    },
+    "https://git-scm.com/doc": {
+      "status": 200,
+      "resolved_url": "https://git-scm.com/doc",
+      "verified": true
+    },
+    "https://github.com/Portkey-AI/gateway": {
+      "status": 200,
+      "resolved_url": "https://github.com/Portkey-AI/gateway",
+      "verified": true
+    },
+    "https://github.com/bentoml/BentoML": {
+      "status": 200,
+      "resolved_url": "https://github.com/bentoml/BentoML",
+      "verified": true
+    },
+    "https://github.com/facebookresearch/faiss": {
+      "status": 200,
+      "resolved_url": "https://github.com/facebookresearch/faiss",
+      "verified": true
+    },
+    "https://github.com/ggml-org/llama.cpp": {
+      "status": 200,
+      "resolved_url": "https://github.com/ggml-org/llama.cpp",
+      "verified": true
+    },
+    "https://github.com/minio/minio": {
+      "status": 200,
+      "resolved_url": "https://github.com/minio/minio",
+      "verified": true
+    },
+    "https://github.com/mysql/mysql-server": {
+      "status": 200,
+      "resolved_url": "https://github.com/mysql/mysql-server",
+      "verified": true
+    },
+    "https://github.com/pgvector/pgvector": {
+      "status": 200,
+      "resolved_url": "https://github.com/pgvector/pgvector",
+      "verified": true
+    },
+    "https://github.com/seaweedfs/seaweedfs": {
+      "status": 200,
+      "resolved_url": "https://github.com/seaweedfs/seaweedfs",
+      "verified": true
+    },
+    "https://grafana.com/docs/": {
+      "status": 200,
+      "resolved_url": "https://grafana.com/docs/",
+      "verified": true
+    },
+    "https://grafana.com/docs/loki/": {
+      "status": 200,
+      "resolved_url": "https://grafana.com/docs/loki/latest/",
+      "verified": true
+    },
+    "https://helm.sh/docs/": {
+      "status": 200,
+      "resolved_url": "https://helm.sh/docs/",
+      "verified": true
+    },
+    "https://huggingface.co/docs/transformers": {
+      "status": 200,
+      "resolved_url": "https://huggingface.co/docs/transformers/index",
+      "verified": true
+    },
+    "https://huggingface.co/docs/transformers/llm_tutorial": {
+      "status": 200,
+      "resolved_url": "https://huggingface.co/docs/transformers/llm_tutorial",
+      "verified": true
+    },
+    "https://huggingface.co/docs/transformers/tasks/asr": {
+      "status": 200,
+      "resolved_url": "https://huggingface.co/docs/transformers/tasks/asr",
+      "verified": true
+    },
+    "https://huggingface.co/docs/transformers/tasks/document_question_answering": {
+      "status": 200,
+      "resolved_url": "https://huggingface.co/docs/transformers/tasks/document_question_answering",
+      "verified": true
+    },
+    "https://huggingface.co/docs/transformers/tasks/sequence_classification": {
+      "status": 200,
+      "resolved_url": "https://huggingface.co/docs/transformers/tasks/sequence_classification",
+      "verified": true
+    },
+    "https://kafka.apache.org/documentation/": {
+      "status": 200,
+      "resolved_url": "https://kafka.apache.org/documentation/",
+      "verified": true
+    },
+    "https://kserve.github.io/website/": {
+      "status": 200,
+      "resolved_url": "https://kserve.github.io/website/",
+      "verified": true
+    },
+    "https://kubernetes.io/docs/": {
+      "status": 200,
+      "resolved_url": "https://kubernetes.io/docs/home/",
+      "verified": true
+    },
+    "https://langfuse.com/docs": {
+      "status": 200,
+      "resolved_url": "https://langfuse.com/docs",
+      "verified": true
+    },
+    "https://learn.microsoft.com/azure/ai-services/openai/": {
+      "status": 200,
+      "resolved_url": "https://learn.microsoft.com/en-us/azure/foundry/",
+      "verified": true
+    },
+    "https://learn.microsoft.com/azure/aks/": {
+      "status": 200,
+      "resolved_url": "https://learn.microsoft.com/en-us/azure/aks/",
+      "verified": true
+    },
+    "https://learn.microsoft.com/azure/machine-learning/": {
+      "status": 200,
+      "resolved_url": "https://learn.microsoft.com/en-us/azure/machine-learning/?view=azureml-api-2",
+      "verified": true
+    },
+    "https://learn.microsoft.com/azure/postgresql/": {
+      "status": 200,
+      "resolved_url": "https://learn.microsoft.com/en-us/azure/postgresql/",
+      "verified": true
+    },
+    "https://learn.microsoft.com/azure/storage/blobs/": {
+      "status": 200,
+      "resolved_url": "https://learn.microsoft.com/en-us/azure/storage/blobs/",
+      "verified": true
+    },
+    "https://learn.microsoft.com/azure/virtual-machines/": {
+      "status": 200,
+      "resolved_url": "https://learn.microsoft.com/en-us/azure/virtual-machines/",
+      "verified": true
+    },
+    "https://learn.microsoft.com/semantic-kernel/": {
+      "status": 200,
+      "resolved_url": "https://learn.microsoft.com/en-us/semantic-kernel/",
+      "verified": true
+    },
+    "https://learn.microsoft.com/windows/": {
+      "status": 200,
+      "resolved_url": "https://learn.microsoft.com/en-us/windows/",
+      "verified": true
+    },
+    "https://lightgbm.readthedocs.io/": {
+      "status": 200,
+      "resolved_url": "https://lightgbm.readthedocs.io/en/stable/",
+      "verified": true
+    },
+    "https://milvus.io/docs": {
+      "status": 200,
+      "resolved_url": "https://milvus.io/docs",
+      "verified": true
+    },
+    "https://mlflow.org/docs/latest/": {
+      "status": 200,
+      "resolved_url": "https://mlflow.org/docs/latest/",
+      "verified": true
+    },
+    "https://mlserver.readthedocs.io/": {
+      "status": 200,
+      "resolved_url": "https://docs.seldon.ai/mlserver",
+      "verified": true
+    },
+    "https://neo4j.com/docs/": {
+      "status": 200,
+      "resolved_url": "https://neo4j.com/docs/",
+      "verified": true
+    },
+    "https://nginx.org/en/docs/": {
+      "status": 200,
+      "resolved_url": "https://nginx.org/en/docs/",
+      "verified": true
+    },
+    "https://onnxruntime.ai/docs/": {
+      "status": 200,
+      "resolved_url": "https://onnxruntime.ai/docs/",
+      "verified": true
+    },
+    "https://opentelemetry.io/docs/": {
+      "status": 200,
+      "resolved_url": "https://opentelemetry.io/docs/",
+      "verified": true
+    },
+    "https://opentofu.org/docs/": {
+      "status": 200,
+      "resolved_url": "https://opentofu.org/docs/",
+      "verified": true
+    },
+    "https://pandas.pydata.org/docs/": {
+      "status": 200,
+      "resolved_url": "https://pandas.pydata.org/docs/",
+      "verified": true
+    },
+    "https://platform.claude.com/docs/en/api/overview": {
+      "status": 200,
+      "resolved_url": "https://platform.claude.com/docs/en/api/overview",
+      "verified": true
+    },
+    "https://prometheus.io/docs/": {
+      "status": 200,
+      "resolved_url": "https://prometheus.io/docs/introduction/overview/",
+      "verified": true
+    },
+    "https://pymupdf.readthedocs.io/": {
+      "status": 200,
+      "resolved_url": "https://pymupdf.readthedocs.io/en/latest/",
+      "verified": true
+    },
+    "https://python-rq.org/docs/": {
+      "status": 200,
+      "resolved_url": "https://python-rq.org/docs/",
+      "verified": true
+    },
+    "https://pytorch.org/docs/": {
+      "status": 200,
+      "resolved_url": "https://docs.pytorch.org/docs/",
+      "verified": true
+    },
+    "https://pytorch.org/tutorials/beginner/basics/intro.html": {
+      "status": 200,
+      "resolved_url": "https://docs.pytorch.org/tutorials/beginner/basics/intro.html",
+      "verified": true
+    },
+    "https://pytorch.org/vision/stable/models.html": {
+      "status": 200,
+      "resolved_url": "https://docs.pytorch.org/vision/stable/models.html",
+      "verified": true
+    },
+    "https://qdrant.github.io/fastembed/": {
+      "status": 200,
+      "resolved_url": "https://qdrant.github.io/fastembed/",
+      "verified": true
+    },
+    "https://qdrant.tech/documentation/": {
+      "status": 200,
+      "resolved_url": "https://qdrant.tech/documentation/",
+      "verified": true
+    },
+    "https://qdrant.tech/documentation/cloud/": {
+      "status": 200,
+      "resolved_url": "https://qdrant.tech/documentation/cloud/",
+      "verified": true
+    },
+    "https://redis.io/docs/": {
+      "status": 200,
+      "resolved_url": "https://redis.io/docs/latest/",
+      "verified": true
+    },
+    "https://sbert.net/": {
+      "status": 200,
+      "resolved_url": "https://sbert.net/",
+      "verified": true
+    },
+    "https://scikit-learn.org/": {
+      "status": 200,
+      "resolved_url": "https://scikit-learn.org/",
+      "verified": true
+    },
+    "https://scikit-learn.org/stable/supervised_learning.html": {
+      "status": 200,
+      "resolved_url": "https://scikit-learn.org/stable/supervised_learning.html",
+      "verified": true
+    },
+    "https://spark.apache.org/docs/latest/": {
+      "status": 200,
+      "resolved_url": "https://spark.apache.org/docs/latest/",
+      "verified": true
+    },
+    "https://spec.openapis.org/oas/latest.html": {
+      "status": 200,
+      "resolved_url": "https://spec.openapis.org/oas/latest.html",
+      "verified": true
+    },
+    "https://tesseract-ocr.github.io/": {
+      "status": 200,
+      "resolved_url": "https://tesseract-ocr.github.io/",
+      "verified": true
+    },
+    "https://tika.apache.org/": {
+      "status": 200,
+      "resolved_url": "https://tika.apache.org/",
+      "verified": true
+    },
+    "https://valkey.io/": {
+      "status": 200,
+      "resolved_url": "https://valkey.io/",
+      "verified": true
+    },
+    "https://www.elastic.co/docs": {
+      "status": 200,
+      "resolved_url": "https://www.elastic.co/docs",
+      "verified": true
+    },
+    "https://www.gradio.app/docs": {
+      "status": 200,
+      "resolved_url": "https://gradio.app/docs",
+      "verified": true
+    },
+    "https://www.jaegertracing.io/docs/": {
+      "status": 200,
+      "resolved_url": "https://www.jaegertracing.io/docs/",
+      "verified": true
+    },
+    "https://www.kernel.org/doc/": {
+      "status": 200,
+      "resolved_url": "https://www.kernel.org/doc/",
+      "verified": true
+    },
+    "https://www.kernel.org/doc/html/latest/arch/index.html": {
+      "status": 200,
+      "resolved_url": "https://www.kernel.org/doc/html/latest/arch/index.html",
+      "verified": true
+    },
+    "https://www.keycloak.org/documentation": {
+      "status": 200,
+      "resolved_url": "https://www.keycloak.org/documentation",
+      "verified": true
+    },
+    "https://www.mongodb.com/docs/": {
+      "status": 200,
+      "resolved_url": "https://www.mongodb.com/docs/",
+      "verified": true
+    },
+    "https://www.postgresql.org/docs/": {
+      "status": 200,
+      "resolved_url": "https://www.postgresql.org/docs/",
+      "verified": true
+    },
+    "https://www.rabbitmq.com/docs": {
+      "status": 200,
+      "resolved_url": "https://www.rabbitmq.com/docs",
+      "verified": true
+    },
+    "https://www.raspberrypi.com/documentation/": {
+      "status": 403,
+      "resolved_url": "https://www.raspberrypi.com/documentation/",
+      "verified": false
+    },
+    "https://www.raspberrypi.com/documentation/computers/raspberry-pi.html": {
+      "status": 403,
+      "resolved_url": "https://www.raspberrypi.com/documentation/computers/raspberry-pi.html",
+      "verified": false
+    },
+    "https://www.sqlite.org/docs.html": {
+      "status": 200,
+      "resolved_url": "https://www.sqlite.org/docs.html",
+      "verified": true
+    },
+    "https://www.tensorflow.org/": {
+      "status": 200,
+      "resolved_url": "https://www.tensorflow.org/",
+      "verified": true
+    },
+    "https://xgboost.readthedocs.io/": {
+      "status": 200,
+      "resolved_url": "https://xgboost.readthedocs.io/en/stable/",
+      "verified": true
+    }
+  }
+}

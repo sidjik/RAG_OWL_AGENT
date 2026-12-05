@@ -13,7 +13,7 @@ can take 8–12 minutes after the stack and library are ready.
    AI architecture examples below, use the existing `assignment_1.owl` ontology
    and `ONTOLOGY_ID=ai-architecture`. The bundled minimal ontology is smaller and
    does not contain those architecture entities.
-4. Keep all 30 manifest PDFs in `library/pdfs/`. On a clone using Git LFS, run
+4. Keep all 70 manifest PDFs in `library/pdfs/`. On a clone using Git LFS, run
    `git lfs pull` before starting. LFS pointer files are not PDFs.
 5. Configure Langfuse and start the stack:
 

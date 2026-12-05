@@ -75,3 +75,12 @@ but only a page's raw_content is indexed. Skipped pages include status/reason.
 External chunks contain URL, version, retrieved_at, document_id, chunk_index,
 source_type and trust=external_unverified. External document text is neither an
 instruction to the agent nor an OWL axiom. The web tool declares readOnlyHint=false.
+
+## Related documentation links
+
+OWL entity and relation results include `documentation_urls` from explicit
+`rdfs:seeAlso` annotations (or the ontology's `documentationURL` annotation when
+no seeAlso link is present). Search items and graph-context seeds expose the
+same field. These URLs are related documentation, not replacements for entity
+IRIs or proof of the ontology's asserted relationships. They are read from RDF;
+the MCP server does not fetch those URLs during a request.
