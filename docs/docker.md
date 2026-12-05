@@ -4,21 +4,30 @@ Requires Docker Engine and Docker Compose 2.20.3+. The main file is
 [compose.yaml](../compose.yaml) at the repository root. The previous
 `deploy/compose.yaml` path remains available as a wrapper using `include`.
 
+Optional local Langfuse and automatic project initialization are described in
+[observability.md](observability.md). A presentation walkthrough and CLI commands
+are in [demo.md](demo.md).
+
+If port 4000 is occupied, set `LITELLM_PORT=4001` and
+`LITELLM_BASE_URL=http://localhost:4001/v1` in local `.env`. Docker services continue
+to use `http://litellm:4000/v1` internally; no upstream model configuration changes.
+
 ## Settings to fill in
 
 Copy the required settings from [.env.example](../.env.example) into your `.env`.
 If the file already exists, extend it while preserving existing keys.
-Replace the example's placeholders with your own values.
+Replace the example's key placeholders with your own values. Ollama and the local
+`embeddinggemma:300m` embedding model are already configured. In
+[deploy/litellm/config.yaml](../deploy/litellm/config.yaml), configure the
+chat model with your provider/model ID. The chat model
+must support tool calling. Set an optional `api_base` there for custom endpoints.
 
 | Variable | Value |
 | --- | --- |
 | `LITELLM_MASTER_KEY` | A key you choose for access to the local proxy, such as `sk-` followed by a random string |
-| `CHAT_UPSTREAM_MODEL` | Full chat-model name in LiteLLM's `provider/model-id` format; the future agent requires tool calling |
 | `CHAT_API_KEY` | Chat provider API key; `none` is usually suitable for a local API without authentication |
-| `CHAT_API_BASE` | Custom provider/compatible-server URL; leave empty for the provider default |
-| `EMBEDDING_UPSTREAM_MODEL` | Full embedding-model name in LiteLLM's `provider/model-id` format |
-| `EMBEDDING_API_KEY` | Embedding provider API key; it may be the same as the chat key |
-| `EMBEDDING_API_BASE` | Custom embedding endpoint; leave empty for the provider default |
+| `EMBEDDING_API_KEY` | Leave empty for the bundled local Ollama model; used only if switching to a provider requiring a key |
+| `OLLAMA_KEEP_ALIVE` | Idle model retention, default `5m`; `0` unloads after each request |
 | `TAVILY_API_KEY` | Tavily key; the server starts without it, but web search reports missing configuration |
 | `ONTOLOGY_PATH` | File path relative to the repository root, or an absolute path |
 | `ONTOLOGY_ID` | Ontology identifier in MCP; defaults to `demo` |
@@ -27,8 +36,37 @@ Replace the example's placeholders with your own values.
 Upstream models are configured in LiteLLM. The
 [proxy configuration](../deploy/litellm/config.yaml) defines two public aliases:
 
-- `chat` → `CHAT_UPSTREAM_MODEL`, used by HyDE and later by the agent;
-- `embeddings` → `EMBEDDING_UPSTREAM_MODEL`, used for indexing and retrieval.
+- `chat`: set its `litellm_params.model` to the actual chat model; used by the agent and HyDE;
+- `embeddings`: defaults to `ollama/embeddinggemma:300m` at `http://ollama:11434`;
+  used for indexing and retrieval without an upstream API key.
+
+Model IDs and provider endpoints belong in the proxy YAML. API keys remain
+`os.environ/CHAT_API_KEY` and `os.environ/EMBEDDING_API_KEY` references, loaded from `.env`.
+The application continues to use the public aliases when an upstream model changes.
+
+### Bundled Ollama
+
+`ollama` runs inside the Compose network. `ollama-init` waits for its healthcheck,
+then uses the official Ollama CLI to pull `embeddinggemma:300m`. LiteLLM starts only
+after this job exits successfully; the MCP servers start after LiteLLM is ready.
+The first start downloads the model. Model files persist in `ollama_data`, so later
+starts reuse them. An exited `ollama-init` container with status 0 is expected.
+
+If changing embedding models, update both the LiteLLM alias and the `ollama-init`
+pull command. On the host, the Ollama API is bound to `127.0.0.1:11434`. Stop any
+separate Ollama process using that port before starting Compose.
+
+The default deployment uses CPU and requires no GPU runtime. For NVIDIA GPU use,
+install NVIDIA Container Toolkit and add a Compose override:
+
+```yaml
+services:
+  ollama:
+    gpus: all
+```
+
+This GPU override requires Compose 2.30+; the base stack keeps its existing minimum.
+See the [official Ollama Docker guide](https://docs.ollama.com/docker).
 
 LiteLLM's `provider/model-id` format, `api_key`, `api_base` and `os.environ/NAME`
 references are described in the
@@ -42,6 +80,12 @@ configured for LiteLLM. Inside a container, `localhost` refers to that container
 
 ## Start the services
 
+`knowledge-init` indexes the 30 local PDFs in `library/pdfs/` before Knowledge MCP
+starts. With Git LFS, run `git lfs pull` before starting the stack. The first CPU
+indexing run may take several minutes; `docker compose logs -f knowledge-init`
+shows completed papers. Subsequent runs skip unchanged, complete document versions.
+An exit status of 0 is expected. See [the library guide](../library/README.md).
+
 From the repository root, after filling in `.env`:
 
 ```bash
@@ -51,12 +95,13 @@ docker compose ps
 docker compose logs --tail=80 litellm owl-mcp knowledge-mcp agent open-webui
 ```
 
-If a required `LITELLM_MASTER_KEY`, `CHAT_UPSTREAM_MODEL` or
-`EMBEDDING_UPSTREAM_MODEL` is missing, Compose identifies the variable to fill in.
+If the required `LITELLM_MASTER_KEY` is missing, Compose identifies the variable
+to fill in. Upstream model IDs are read directly from the mounted LiteLLM YAML.
 `config --quiet` validates the configuration without printing keys.
 
 | Service | Address from the host |
 | --- | --- |
+| Ollama API | `http://localhost:11434` |
 | LiteLLM API | `http://localhost:4000/v1` |
 | LiteLLM readiness probe | `http://localhost:4000/health/readiness` |
 | Qdrant | `http://localhost:6333` |
@@ -89,7 +134,7 @@ the Admin UI. Its image is pinned to the official
 ```bash
 curl --fail http://localhost:4000/health/readiness
 uv run --env-file .env owl-inspect examples/ontologies/search.owl \
-  --query "vector database" --mode hybrid
+  --query "vector database" --mode vector
 ```
 
 The second command makes real embedding requests. MCP endpoints are intended for
@@ -113,6 +158,7 @@ are unchanged. The OWL index is rebuilt at startup; web documents need to be ing
 again. Automatic migration of existing vectors is a separate future step.
 
 Qdrant retains data in the `qdrant_data` named volume after `docker compose down`.
+Ollama retains downloaded models in `ollama_data`.
 Reuse the same `.env` for subsequent starts.
 
 ## Agent and UI settings

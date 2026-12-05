@@ -7,5 +7,5 @@ COPY pyproject.toml uv.lock README.md ./
 COPY src ./src
 RUN uv sync --frozen --no-dev --no-editable
 
-EXPOSE 8001 8002
+EXPOSE 8000 8001 8002
 CMD ["owl-mcp", "--ontology", "demo=/app/ontologies/minimal.owl", "--transport", "streamable-http", "--host", "0.0.0.0"]

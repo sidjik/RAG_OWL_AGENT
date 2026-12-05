@@ -3,7 +3,7 @@
 ## 1. Python retrieval and MCP — implemented
 
 - RDFLib: RDF/XML, Turtle, N-Triples, source provenance and versions.
-- BM25, Qdrant, RRF and bounded graph traversal.
+- Qdrant query + HyDE vectors, RRF and bounded graph traversal; optional BM25.
 - OWL MCP and a separate Knowledge MCP.
 - HyDE as query expansion without storing the hypothesis as knowledge.
 - Web search with indexing of extracted pages and metadata.
@@ -13,7 +13,7 @@ Acceptance criterion: an MCP client retrieves supporting RDF triples and actual
 documents. Reindexing a URL creates no duplicate chunks, and query scopes keep
 sources isolated.
 
-## 2. Agent and user workflow — implemented, live-provider validation pending
+## 2. Agent and user workflow — implemented; live integration exercised
 
 - LangGraph ReAct through LiteLLM, with tool discovery from both MCP servers.
 - Limits on steps, timeouts, web page counts and result sizes.
@@ -24,12 +24,14 @@ sources isolated.
 Implemented: scoped MCP discovery, a bounded LangGraph loop, source references,
 authenticated text chat API, SSE delivery and Open WebUI wiring in Compose.
 Tests cover real MCP sessions, HTTP transports and a controlled model endpoint.
-A run with configured provider credentials is still required to assess live answers.
+Configured live providers have been exercised for chat, embeddings, HyDE and Tavily.
+These checks establish integration, not factual correctness of arbitrary answers.
 
 Acceptance criterion: users receive cited answers and a clear indication when
-supporting sources are insufficient. The agent selects HyDE and web search as needed.
+supporting sources are insufficient. Vector + HyDE retrieval is the default;
+the agent selects web search when more sources are needed.
 
-## 3. PDFs and the paper library
+## 3. PDFs and the paper library — implemented; quality evaluation deferred
 
 - pypdf, text per page and chunk metadata with title / URL / page.
 - Ingestion and reindexing of papers from the [reading list](paper-library.md).
@@ -39,12 +41,19 @@ supporting sources are insufficient. The agent selects HyDE and web search as ne
 Acceptance criterion: questions about methods find supporting paper passages with
 page references.
 
-## 4. Quality and project delivery
+## 4. Tracing and project delivery — implemented
 
-- Questions covering multiple ontologies and papers, with source checks.
-- Compare BM25 / hybrid / HyDE and investigate unsuccessful answers.
-- Langfuse, provider failure handling and reproducible startup.
-- A demonstration guide, architecture, limitations and a project presentation scenario.
+- Official Langfuse SDK: agent requests, MCP tools, model generations and token usage.
+- Optional local Langfuse Compose stack with generated credentials and project initialization.
+- [Demonstration commands and presentation scenario](demo.md), architecture and limitations.
+- [SDK usage review](sdk-usage.md): standard chunking and RRF delegated to libraries.
+
+## Deferred from this delivery scope
+
+Automated factual verification of generated architectures and systematic retrieval
+quality evaluation were explicitly deferred. The source registry proves that a
+reference came from retrieval, not that every attached claim is entailed by it.
+Cross-ontology evaluation and BM25 / hybrid / HyDE comparisons are not claimed as done.
 
 Timing depends on model access, embedding hardware and delivery requirements.
 A reasoner and full OWL semantic support are outside this MVP.

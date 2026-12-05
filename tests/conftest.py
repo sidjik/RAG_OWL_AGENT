@@ -4,10 +4,22 @@ import numpy as np
 import pytest
 from qdrant_client import QdrantClient
 
-from owl_rag.ontology import Ontology
-from owl_rag.vector_store import VectorStore
+from owl_rag.common.vector_store import VectorStore
+from owl_rag.ontology.graph import Ontology
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture(autouse=True)
+def disable_external_tracing(monkeypatch):
+    # LiteLLM may load local .env settings. Tests must never export real traces.
+    from owl_rag.common.observability import tracing_client
+
+    monkeypatch.setenv("LANGFUSE_TRACING_ENABLED", "false")
+    monkeypatch.setenv("LANGFUSE_CAPTURE_CONTENT", "false")
+    tracing_client.cache_clear()
+    yield
+    tracing_client.cache_clear()
 
 
 class TestEncoder:

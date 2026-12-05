@@ -8,10 +8,10 @@ import anyio
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 
-from owl_rag.config import configured_store
-from owl_rag.models import ContextOptions, Direction, Kind, SearchMode
-from owl_rag.ontology import Ontology
-from owl_rag.service import OntologyService
+from owl_rag.common.config import configured_store
+from owl_rag.common.models import ContextOptions, Direction, Kind, SearchMode
+from owl_rag.ontology.graph import Ontology
+from owl_rag.ontology.service import OntologyService
 
 READ = ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=False)
 
@@ -39,7 +39,13 @@ def create_server(service: OntologyService, host: str = "127.0.0.1", port: int =
 
     @server.tool(annotations=READ)
     def get_entity(ontology_id: str, iri: str) -> dict[str, Any]:
-        """Get a named subject and its direct named parents/children. Use full IRI."""
+        """Inspect a named subject's explicit types, kinds, hierarchy and outgoing statements.
+
+        Returns at most 20 outgoing statements, including roles and candidate technologies.
+        If relations_truncated is true, continue with get_relations and pagination.
+        An entity with no parents/children may still be an individual with other relations.
+        Use the full IRI.
+        """
         return service.get_entity(ontology_id, iri)
 
     @server.tool(annotations=READ)
@@ -61,10 +67,18 @@ def create_server(service: OntologyService, host: str = "127.0.0.1", port: int =
         mode: SearchMode = "lexical",
         offset: int = 0,
         limit: int = 20,
+        hypothesis: str | None = None,
     ) -> dict[str, Any]:
-        """Find named entities with BM25 or BM25+Qdrant RRF; return matching RDF evidence."""
+        """Find entities using lexical, vector or hybrid search.
+
+        In vector mode, optional hypothesis text adds a second dense channel fused by RRF.
+        Generate it outside this server; it is a search aid, never asserted RDF evidence.
+        Hybrid additionally includes BM25; lexical needs no embeddings.
+        """
         return await anyio.to_thread.run_sync(
-            partial(service.search_entities, ontology_id, query, kind, mode, offset, limit)
+            partial(
+                service.search_entities, ontology_id, query, kind, mode, offset, limit, hypothesis
+            )
         )
 
     @server.tool(annotations=READ)
@@ -78,8 +92,13 @@ def create_server(service: OntologyService, host: str = "127.0.0.1", port: int =
         max_nodes: int = 50,
         max_statements: int = 100,
         direction: Direction = "both",
+        hypothesis: str | None = None,
     ) -> dict[str, Any]:
-        """Search for seeds, then traverse their asserted graph within explicit budgets."""
+        """Search for seeds, then traverse their asserted graph within explicit budgets.
+
+        Vector mode supports query + optional HyDE hypothesis fused by RRF, without BM25.
+        Hypothesis text is never stored or treated as graph evidence.
+        """
         options = ContextOptions(
             seed_limit=seed_limit,
             max_depth=max_depth,
@@ -88,7 +107,7 @@ def create_server(service: OntologyService, host: str = "127.0.0.1", port: int =
             direction=direction,
         )
         return await anyio.to_thread.run_sync(
-            partial(service.retrieve_context, ontology_id, query, kind, mode, options)
+            partial(service.retrieve_context, ontology_id, query, kind, mode, options, hypothesis)
         )
 
     return server

@@ -14,19 +14,23 @@ The implementation is written in Python. Source code lives in `src/owl_rag/`.
 | Multiple ontologies, explicit `ontology_id`, file SHA-256 | Implemented; files are selected at startup |
 | Named classes, parents/children, incoming/outgoing triples | Implemented |
 | BM25 and search by IRI, local name, labels and descriptions | Implemented |
-| Qdrant + embeddings, combined with BM25 through RRF | Implemented; requires a configured encoder |
+| Query + HyDE vector retrieval, combined through RRF | Implemented; default agent mode; requires embeddings and a HyDE model |
+| Optional BM25 + vector hybrid mode | Implemented; BM25 is not required for vector retrieval |
 | Bounded graph traversal that preserves anonymous expressions | Implemented |
 | OWL MCP over stdio and Streamable HTTP | Implemented |
 | Knowledge MCP: vector search, HyDE, web search and indexing | Implemented; external calls require provider configuration |
-| PDF ingestion and page references | Next iteration |
+| PDF ingestion and page references | Implemented; 30 local papers, page citations and idempotent startup indexing |
 | LiteLLM, Qdrant and both MCP servers in Compose | Implemented; configured through a local `.env` |
 | LangGraph ReAct agent and chat API | Implemented; bounded MCP tool loop and source provenance |
 | Open WebUI in Compose | Configured; connects to the agent API |
-| Langfuse, evaluation questions and demonstration | Final iteration |
+| Langfuse request / MCP / model tracing | Implemented; optional local Compose deployment |
+| Demonstration commands and presentation walkthrough | Implemented; see docs/demo.md |
+| Automated factual verification and systematic quality evaluation | Deferred from this delivery scope |
 | Reasoner, consistency checking and full OWL 2 DL support | Outside the current MVP |
 
-The current iteration includes a chat agent and Open WebUI integration. Provider
-credentials are required for live use; PDF ingestion and quality evaluation remain planned.
+The MVP includes a chat agent, Open WebUI, optional local Langfuse and a
+[demonstration walkthrough](docs/demo.md). Provider credentials are required for
+live use. Generated architectures are proposals, not automatically verified facts.
 
 ## Quick start
 
@@ -79,14 +83,14 @@ opening this URL in a browser does not test its tools.
 | --- | --- | --- |
 | RDF / OWL | [RDFLib](https://rdflib.readthedocs.io/en/latest/) | RDF graphs, common syntaxes, URIRef / BNode / Literal |
 | MCP | [Official Python SDK, 1.x branch](https://github.com/modelcontextprotocol/python-sdk/tree/v1.x) | Typed tools, stdio and Streamable HTTP; version pinned in the lock file |
-| Text search | [rank-bm25](https://github.com/dorianbrown/rank_bm25) | Transparent BM25 implementation for small ontologies |
+| Optional text search | [rank-bm25](https://github.com/dorianbrown/rank_bm25) | Lexical fallback and optional hybrid mode |
 | Vector database | [Qdrant](https://qdrant.tech/documentation/) and `qdrant-client` | Storage, cosine search, source and version filters |
-| Embeddings | LiteLLM HTTP adapter or [Sentence Transformers](https://sbert.net/) | Replaceable encoder; local models are an optional dependency |
-| HyDE | LLM through LiteLLM + Qdrant | Hypothetical text is used only as a search query |
-| Web search | [Tavily Search API](https://docs.tavily.com/documentation/api-reference/endpoint/search) through HTTPX | Search results and extracted page text |
+| Embeddings | LiteLLM SDK or [Sentence Transformers](https://sbert.net/) | Replaceable encoder; local models are an optional dependency |
+| HyDE + RRF | LLM through LiteLLM + Qdrant | Fuse question-vector and hypothetical-answer-vector rankings |
+| Web search | [Official Tavily Python SDK](https://docs.tavily.com/sdk/python/reference) | Search results and extracted page text, indexed in Qdrant |
 | Agent | [LangGraph](https://docs.langchain.com/oss/python/langgraph/overview) | Controlled tool-calling loop with a step limit |
 | API / UI | FastAPI and Open WebUI | HTTP interface for conversations with the agent |
-| PDF | [pypdf](https://pypdf.readthedocs.io/), planned | Text per page and verifiable references; OCR is separate |
+| PDF | [pypdf](https://pypdf.readthedocs.io/) | Text per page and verifiable references; OCR is separate |
 | Validation | pytest, Ruff | Graph behavior, retrieval, Qdrant and the MCP protocol |
 
 `uv.lock` pins dependencies. Lexical search and basic navigation require neither
@@ -101,29 +105,33 @@ flowchart TB
     agent --> llm[LiteLLM / LLM Providers]
     agent --> owl[OWL MCP / Python]
     agent --> knowledge[Knowledge MCP / Python]
-    owl --> lexical[BM25]
+    owl -.-> lexical[BM25 / optional]
     owl --> traversal[RDF graph traversal]
     owl --> entities[Qdrant / ontology entities]
     files[OWL / Turtle / N-Triples] --> owl
     knowledge --> chunks[Qdrant / external documents]
     knowledge --> hyde[HyDE / synthetic query text]
     hyde --> llm
-    hyde --> chunks
+    hyde --> expansion[English query + hypothetical passage]
+    expansion --> owl
+    expansion --> chunks
     knowledge --> web[Tavily / page extraction]
     web --> chunks
-    pdf[PDF / planned] -.-> chunks
-    agent -.-> traces[Langfuse / planned]
+    pdf[PDF library / 30 papers] --> chunks
+    agent --> traces[Langfuse / optional local tracing]
 ```
 
 OWL MCP is independent of the agent, LangGraph and text-generation models.
-Its vector search is configured separately. Knowledge MCP contains tools that
+It accepts query and optional synthetic hypothesis text and performs vector
+retrieval with RRF; hypothesis generation happens outside this server.
+Knowledge MCP contains tools that
 require external models and web search. The agent accesses both servers via MCP.
 
 ### What Qdrant stores
 
 - `owl_entities_<model hash>`: textual representations of named subjects,
   filtered by `ontology_id`, `version` and `kinds`. RDFLib holds the RDF graph itself.
-- `knowledge_chunks_<model hash>`: web page chunks, with PDF chunks planned,
+- `knowledge_chunks_<model hash>`: web page and PDF chunks,
   filtered by `workspace`, `source_type` and `document_id`.
 - Each collection is tied to an encoder identifier, and vector dimensions are checked.
   Changing a model or its version requires a new identifier and reindexing.
@@ -136,8 +144,9 @@ The current Compose setup is intended for local development and binds ports to l
 ## Qdrant, embeddings and research tools
 
 The repository includes [compose.yaml](compose.yaml), [.env.example](.env.example)
-and the [LiteLLM configuration](deploy/litellm/config.yaml). Add upstream model names,
-provider keys and a Tavily key to your local `.env`. See the
+and the [LiteLLM configuration](deploy/litellm/config.yaml). Set upstream model IDs
+and optional provider endpoints in that YAML file. Add provider keys and a Tavily
+key to your local `.env`. See the
 [Docker setup guide](docs/docker.md) for detailed instructions.
 
 ```bash
@@ -146,10 +155,25 @@ docker compose up -d --build
 docker compose ps
 ```
 
-This starts LiteLLM, Qdrant, both MCP servers, the agent and Open WebUI. The chat model is exposed
+This starts Ollama, LiteLLM, Qdrant, both MCP servers, the agent and Open WebUI.
+A one-shot `ollama-init` job downloads `embeddinggemma:300m` before LiteLLM starts;
+model files persist in a Docker volume. The default Ollama deployment uses CPU.
+The chat model is exposed
 as `chat`, and the embedding model as `embeddings`. HyDE uses `chat`.
 Open `http://localhost:3000`, create an Open WebUI account, select `owl-agent`,
 and ask a question. See the [agent guide](docs/agent.md) for API details and limits.
+
+To add local Langfuse at `http://localhost:3001`:
+
+```bash
+uv run python scripts/setup_observability.py
+docker compose up -d --build
+uv run python scripts/demo.py check
+```
+
+The setup script generates credentials in local `.env` and enables the additional
+Compose file. See [tracing setup](docs/observability.md) for login details, text
+capture and deployment scope, and [the demo](docs/demo.md) for the presentation.
 
 LiteLLM API: `http://localhost:4000/v1`, OWL MCP: `http://localhost:8001/mcp`,
 Knowledge MCP: `http://localhost:8002/mcp`, agent API: `http://localhost:8000/v1`.
@@ -160,8 +184,12 @@ Load `.env` explicitly when running Python commands on the host:
 
 ```bash
 uv run --env-file .env owl-inspect examples/ontologies/search.owl \
-  --query "semantic retrieval" --mode hybrid
+  --query "semantic retrieval" --mode vector
 ```
+
+This CLI example uses direct query vectors. Add `--hypothesis "..."` to fuse a
+second dense channel. The agent prepares HyDE automatically through Knowledge MCP;
+the CLI and OWL MCP do not generate hypotheses themselves.
 
 Creating a vector index calls the embedding API. Knowledge MCP starts without
 `TAVILY_API_KEY`, but its web search tool then reports a configuration error.
@@ -176,23 +204,32 @@ export EMBEDDING_MODEL=sentence-transformers/paraphrase-multilingual-MiniLM-L12-
 ```
 
 Sentence Transformers downloads the model on first use. Evaluate the embedding
-model on real Russian and English questions; vector availability alone does not
+model on the English corpus and representative English retrieval queries;
+non-English questions are translated by the LLM. Vector availability alone does not
 establish retrieval quality.
 
 ## Query processing flow
 
-1. The agent validates the question, binds the selected ontology and retrieves an
-   initial bounded graph context before asking the model to choose further tools.
-2. It finds candidates through `search_entities`, using BM25 or BM25 + Qdrant with RRF.
-3. It requests a bounded fragment of the asserted graph through `retrieve_context`,
+1. The agent validates the question and binds the selected ontology and workspace.
+2. Knowledge MCP uses the HyDE model through LiteLLM to prepare an English query
+   and a hypothetical answer. These are two separate search inputs, not evidence.
+3. OWL MCP retrieves candidates for each embedding independently, fuses both
+   rankings through RRF, and requests a bounded fragment of the asserted graph through
+   `retrieve_context`. The agent defaults to `vector` mode, with no BM25,
    then uses additional MCP calls to inspect entities and relationships as needed.
-4. To explain methods, it calls `search_knowledge`. For weak matches, it may choose
-   `hyde_search`: an LLM generates a hypothetical document, the encoder embeds it,
-   and Qdrant returns actual stored passages.
+4. To explain methods, it calls `search_knowledge`, which also combines direct
+   query and HyDE vectors through RRF when configured. Returned passages retain
+   their actual source text. BM25 is an optional ontology search mode.
 5. When the knowledge base lacks sources, it calls `web_search_and_index`. Tavily
    finds pages; extracted text is chunked and stored in Qdrant for subsequent searches.
-6. The agent produces an answer grounded in retrieved sources, with full IRIs / URLs
-   and versions. Synthetic HyDE text cannot serve as evidence for an answer.
+6. The agent produces an answer with readable numbered references. Full provenance
+   remains in structured API fields. Synthetic HyDE text is never source evidence.
+7. When enabled, Langfuse records agent, tool and model observations. Questions and
+   answer text are recorded only if content capture is explicitly enabled.
+
+If HyDE preparation is unavailable, initial ontology retrieval falls back to direct
+query vectors and records the failure. Direct vector retrieval is also available
+for documents with `use_hyde=false`. See [retrieval details](docs/search.md).
 
 HyDE expands a search query; it does not verify factual accuracy. The method is
 presented in the [paper by Gao et al.](https://aclanthology.org/2023.acl-long.99/).
@@ -233,28 +270,40 @@ graph load.
 
 ```text
 src/owl_rag/
-  ontology.py          # RDF loading and direct graph operations
-  models.py            # JSON terms and source provenance
-  search.py            # BM25, exact matches and RRF
-  vector_store.py      # Qdrant, vectors and filters
-  context.py           # Bounded BFS over RDF
-  service.py           # Ontology registry operations
-  mcp_server.py        # OWL MCP
-  knowledge.py         # Document chunks, HyDE and knowledge ingestion
-  web_search.py        # Tavily and source URLs
-  providers.py         # LiteLLM HTTP adapters
-  knowledge_server.py  # Knowledge MCP
-  config.py            # Environment-based configuration
-  cli.py               # Local inspection without an agent
-  agent_settings.py    # Agent endpoints and request budgets
-  agent_mcp.py         # MCP discovery and scope binding
-  agent.py             # LangGraph tool loop and source registry
-  agent_api.py         # Chat API and SSE responses
+  ontology/             # OWL graph operations and ontology MCP
+    graph.py            # RDF loading, named classes and direct graph operations
+    search.py           # Entity retrieval: vector, BM25 and hybrid modes
+    context.py          # Bounded BFS over RDF
+    service.py          # Ontology registry and operations
+    server.py           # OWL MCP entrypoint
+    cli.py              # Local inspection without an agent
+  knowledge/            # PDF and web document knowledge
+    service.py          # HyDE, coverage checks, retrieval and web indexing
+    server.py           # Knowledge MCP entrypoint
+    papers.py           # PDF extraction and page-aware indexing
+    ingest.py           # Curated PDF download and ingestion command
+    web.py              # Tavily SDK adapter and source URLs
+  agent/                # Chat application
+    runner.py           # LangGraph tool loop, budgets and source registry
+    mcp.py              # MCP client, discovery, validation and scope binding
+    api.py              # Chat API and SSE responses
+    settings.py         # Agent endpoints and request budgets
+    citations.py        # Citation normalization and source-section handling
+    prompt.txt          # System prompt, packaged alongside runner.py
+  common/               # Shared adapters and data models
+    models.py           # JSON RDF terms, search options and source provenance
+    config.py           # Environment-based adapter construction
+    providers.py        # LiteLLM SDK calls through the proxy
+    embeddings.py       # Encoder interface and optional local encoder
+    vector_store.py     # Qdrant, vectors and filters
+    fusion.py           # RRF over independent candidate rankings
+    observability.py    # Optional Langfuse SDK tracing
 ```
 
 See the [code tour](docs/code-tour.md), [MCP contract](docs/mcp-tools.md),
-[retrieval guide](docs/search.md), [PDF library plan](docs/paper-library.md) and
-[development roadmap](docs/roadmap.md).
+[retrieval guide](docs/search.md), [PDF library](docs/paper-library.md) and
+[development roadmap](docs/roadmap.md). The [SDK usage review](docs/sdk-usage.md)
+explains which behavior is delegated to libraries and which rules are project code.
 
 ## Validation and current limitations
 

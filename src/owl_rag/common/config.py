@@ -5,9 +5,9 @@ from typing import Literal, overload
 
 from qdrant_client import QdrantClient
 
-from owl_rag.embeddings import Encoder, SentenceTransformerEncoder
-from owl_rag.providers import LiteLLMEncoder, LiteLLMGenerator
-from owl_rag.vector_store import VectorStore
+from owl_rag.common.embeddings import Encoder, SentenceTransformerEncoder
+from owl_rag.common.providers import LiteLLMEncoder, LiteLLMGenerator
+from owl_rag.common.vector_store import VectorStore
 
 
 @overload

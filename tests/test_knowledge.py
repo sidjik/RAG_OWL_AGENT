@@ -1,11 +1,12 @@
-import httpx
+import json
+import secrets
+
 import numpy as np
 import pytest
 
-from owl_rag.knowledge import KnowledgeService, chunks
-from owl_rag.providers import LiteLLMEncoder, LiteLLMGenerator
-from owl_rag.vector_store import VectorRecord
-from owl_rag.web_search import TavilySearch, WebPage, canonical_url
+from owl_rag.common.vector_store import VectorRecord
+from owl_rag.knowledge.service import KnowledgeService, chunks
+from owl_rag.knowledge.web import TavilySearch, WebPage, canonical_url
 
 TEXT = "Vector databases index embedding vectors for semantic retrieval. " * 40
 
@@ -23,7 +24,124 @@ class Web:
 class Generator:
     def generate(self, system, prompt):
         assert "hypothetical" in system
-        return "Vector databases store embedding vectors for semantic similarity search."
+        return json.dumps(
+            {
+                "query": "meaning representation",
+                "hypothesis": "Vector databases store embeddings for semantic similarity search.",
+            }
+        )
+
+
+def test_prepared_hyde_keeps_curated_pdf_scope_without_another_llm_call(store):
+    class UnexpectedGenerator:
+        def generate(self, system, prompt):
+            raise AssertionError("A prepared hypothesis must be reused")
+
+    store.upsert(
+        [
+            VectorRecord(
+                "paper",
+                "Dense embedding retrieval paper",
+                {
+                    "workspace": "default",
+                    "source_type": "pdf",
+                    "document_id": "paper",
+                    "version": "v1",
+                    "chunk_index": 0,
+                },
+            ),
+            VectorRecord(
+                "web",
+                "Vector embedding semantic meaning",
+                {
+                    "workspace": "default",
+                    "source_type": "web",
+                    "document_id": "web",
+                    "version": "v1",
+                    "chunk_index": 0,
+                },
+            ),
+        ]
+    )
+    result = KnowledgeService(store, UnexpectedGenerator()).search(
+        "embedding", source_type="pdf", hypothesis="Vector retrieval finds semantic passages."
+    )
+    assert result["method"] == "query_hyde_rrf"
+    assert result["hits"] and {h["document_id"] for h in result["hits"]} == {"paper"}
+
+
+def test_research_local_first_web_ingestion_and_later_reuse(store):
+    class Assessment:
+        def generate(self, system, prompt):
+            if "Judge whether" in system:
+                return '{"sufficient":true}'
+            return (
+                '{"query":"embedding","hypothesis":"Vector embeddings describe semantic meaning."}'
+            )
+
+    class Search(Web):
+        calls = 0
+
+        def search(self, query, max_results):
+            self.calls += 1
+            return super().search(query, max_results)
+
+    web = Search()
+    service = KnowledgeService(store, Assessment(), web)
+    first = service.research("embedding")
+    assert first["web_attempted"] is True and first["hits"]
+    assert first["ingestion"]["indexed_documents"] == 1
+    count = store.client.count(store.collection, exact=True).count
+    second = service.research("embedding")
+    assert second["web_status"] == "not_needed" and second["hits"]
+    assert web.calls == 1
+    assert store.client.count(store.collection, exact=True).count == count
+    assert KnowledgeService(store).research("other", allow_web=False)["web_status"] == "disabled"
+    assert KnowledgeService(store).research("other")["web_status"] == "unavailable"
+
+
+def test_refreshed_search_failure_keeps_local_evidence_after_web_write(store, monkeypatch):
+    class Assessment:
+        def generate(self, system, prompt):
+            return '{"sufficient":false}'
+
+    service = KnowledgeService(store, Assessment(), Web())
+    service.index_web_page(
+        "https://example.org/old", "Existing source", TEXT, "embedding", "default"
+    )
+    original = service._search
+    searches = []
+
+    def flaky(*args, **kwargs):
+        if searches:
+            raise RuntimeError("sensitive provider detail")
+        result = original(*args, **kwargs)
+        searches.append(result)
+        return result
+
+    monkeypatch.setattr(service, "_search", flaky)
+    result = service.research("embedding", hypothesis="Embedding vectors describe semantics.")
+    assert result["hits"] == searches[0]["hits"]
+    assert result["ingestion"]["indexed_documents"] == 1
+    assert result["web_status"] == "indexed"
+    assert "refreshed retrieval failed" in result["warning"]
+    assert "sensitive provider detail" not in json.dumps(result)
+
+
+def test_failed_web_enrichment_keeps_existing_passages(store):
+    class Assessment:
+        def generate(self, system, prompt):
+            return '{"sufficient":false}'
+
+    class BrokenWeb:
+        def search(self, query, max_results):
+            raise RuntimeError("Provider unavailable")
+
+    service = KnowledgeService(store, Assessment(), BrokenWeb())
+    service.index_web_page("https://example.org/local", "Existing", TEXT, "embedding", "default")
+    result = service.research("embedding", hypothesis="Vector embeddings")
+    assert result["web_status"] == "failed" and result["web_attempted"] is True
+    assert result["hits"] and result["hits"][0]["url"] == "https://example.org/local"
 
 
 def test_web_ingestion_metadata_dedup_and_hyde_never_writes(store):
@@ -38,6 +156,8 @@ def test_web_ingestion_metadata_dedup_and_hyde_never_writes(store):
     assert store.client.count(store.collection, exact=True).count == count
     hyde = service.hyde_search("meaning representation")
     assert hyde["hypothesis_is_evidence"] is False
+    assert hyde["method"] == "query_hyde_rrf"
+    assert hyde["search_query"] == "meaning representation"
     assert hyde["hits"]
     hit = hyde["hits"][0]
     assert hit["url"] == "https://example.org/article"
@@ -45,9 +165,12 @@ def test_web_ingestion_metadata_dedup_and_hyde_never_writes(store):
     assert hit["trust"] == "external_unverified"
     assert hit["version"].startswith("sha256:") and hit["retrieved_at"]
     assert hit["text"] != hyde["hypothesis"]
+    assert {"query", "hyde", "rrf"} == set(hit["scores"])
     assert store.client.count(store.collection, exact=True).count == count
     assert service.search("embedding", workspace="another")["hits"] == []
     assert service.search("embedding", source_type="pdf")["hits"] == []
+    assert service.search("embedding")["hyde_used"] is True
+    assert service.search("embedding", use_hyde=False)["hyde_used"] is False
 
 
 def test_updated_url_removes_old_tail_and_preserves_other_workspaces(store):
@@ -94,6 +217,58 @@ def test_invalid_hyde_request_does_not_call_model(store):
         service.hyde_search("question", limit=0)
     with pytest.raises(ValueError, match="source_type"):
         service.hyde_search("question", source_type="invalid")
+    with pytest.raises(ValueError, match="workspace"):
+        service.prepare_retrieval("question", workspace="../invalid")
+
+
+@pytest.mark.parametrize(
+    "response",
+    ["not JSON", "[]", '{"query":1,"hypothesis":"x"}', '{"query":"question","hypothesis":" "}'],
+)
+def test_invalid_retrieval_preparation_is_rejected(store, response):
+    class Generator:
+        def generate(self, system, prompt):
+            return response
+
+    with pytest.raises(ValueError):
+        KnowledgeService(store, Generator()).hyde_search("question")
+
+
+def test_dense_rrf_recovers_shared_candidate_before_final_limit(store):
+    class Encoder:
+        model_id = "test-encoder-v1"
+
+        def encode(self, texts):
+            vectors = {
+                "query": [1.0, 0.0, 0.0],
+                "hyde": [0.0, 1.0, 0.0],
+                "direct-only": [1.0, 0.0, 0.0],
+                "hyde-only": [0.0, 1.0, 0.0],
+                "shared": [1.0, 1.0, 0.0],
+            }
+            return np.asarray([vectors[t] for t in texts])
+
+    store.encoder = Encoder()
+    store.upsert(
+        [
+            VectorRecord(
+                f"{workspace}:{text}", text, {"workspace": workspace, "source_type": "web"}
+            )
+            for workspace in ("default", "other")
+            for text in ("direct-only", "hyde-only", "shared")
+        ]
+    )
+    scope = {"workspace": "default", "source_type": "web"}
+    assert store.search("query", scope, limit=1)[0]["text"] == "direct-only"
+    result = store.search_fused("query", scope, limit=1, hypothesis="hyde")
+    assert result[0]["text"] == "shared"
+    assert result[0]["ranks"] == {"query": 2, "hyde": 2}
+    assert result[0]["score"] == pytest.approx(2 / 62)
+    all_hits = store.search_fused("query", scope, limit=10, hypothesis="hyde")
+    assert len(all_hits) == 3
+    assert all(h["workspace"] == "default" for h in all_hits)
+    assert len({h["id"] for h in all_hits}) == 3
+    assert store.client.count(store.collection, exact=True).count == 6
 
 
 def test_model_space_and_invalid_embedding_are_rejected(store):
@@ -118,29 +293,23 @@ def test_nonpublic_urls(url):
         canonical_url(url)
 
 
-def test_provider_http_contracts():
-    def handler(request):
-        import json
+def test_tavily_sdk_contract(monkeypatch):
+    test_key = secrets.token_urlsafe(24)
 
-        body = json.loads(request.content)
-        if request.url.path == "/v1/embeddings":
-            assert body["input"] == ["a", "b"]
-            return httpx.Response(
-                200,
-                json={
-                    "data": [
-                        {"index": 1, "embedding": [0, 1]},
-                        {"index": 0, "embedding": [1, 0]},
-                    ]
-                },
-            )
-        if request.url.path == "/v1/chat/completions":
-            return httpx.Response(200, json={"choices": [{"message": {"content": "hypothesis"}}]})
-        assert request.url.host == "api.tavily.com"
-        assert body["include_answer"] is False and body["include_raw_content"] == "text"
-        return httpx.Response(
-            200,
-            json={
+    class SDK:
+        def __init__(self, api_key):
+            assert api_key == test_key
+
+        def search(self, **kwargs):
+            assert kwargs == {
+                "query": "q",
+                "max_results": 1,
+                "search_depth": "advanced",
+                "include_answer": False,
+                "include_raw_content": "text",
+                "timeout": 60,
+            }
+            return {
                 "results": [
                     {
                         "url": "https://example.org/",
@@ -149,14 +318,8 @@ def test_provider_http_contracts():
                         "raw_content": TEXT,
                     }
                 ]
-            },
-        )
+            }
 
-    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
-        assert LiteLLMEncoder("http://test/v1", "embed", client=client).encode(
-            ["a", "b"]
-        ).tolist() == [[1, 0], [0, 1]]
-        assert LiteLLMGenerator("http://test/v1", "chat", client=client).generate("s", "p") == (
-            "hypothesis"
-        )
-        assert TavilySearch("key", client=client).search("q", 1)[0].text == TEXT
+    monkeypatch.setattr("owl_rag.knowledge.web.TavilyClient", SDK)
+    result = TavilySearch(test_key).search("q", 1)
+    assert result[0].text == TEXT and result[0].snippet == "snippet"

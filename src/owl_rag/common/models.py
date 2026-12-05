@@ -9,7 +9,7 @@ from rdflib.term import Identifier
 
 Kind = Literal["all", "class", "property", "individual", "ontology", "other"]
 Direction = Literal["outgoing", "incoming", "both"]
-SearchMode = Literal["lexical", "hybrid"]
+SearchMode = Literal["lexical", "vector", "hybrid"]
 
 
 class Model(BaseModel):

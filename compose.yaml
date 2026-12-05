@@ -9,24 +9,51 @@ x-proxy-client: &proxy-client
   EMBEDDING_MODEL: embeddings
 
 services:
+  ollama:
+    image: ollama/ollama:0.40.17
+    command: ["serve"]
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434
+      OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-5m}
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  ollama-init:
+    image: ollama/ollama:0.40.17
+    # Provision the same model configured under the LiteLLM `embeddings` alias.
+    command: ["pull", "embeddinggemma:300m"]
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    depends_on:
+      ollama:
+        condition: service_healthy
+    restart: "no"
+
   litellm:
     image: ghcr.io/berriai/litellm:v1.106.6
     command: ["--config", "/app/config.yaml", "--host", "0.0.0.0", "--port", "4000"]
     environment:
       LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?Set LITELLM_MASTER_KEY in .env}
-      CHAT_UPSTREAM_MODEL: ${CHAT_UPSTREAM_MODEL:?Set CHAT_UPSTREAM_MODEL in .env}
       CHAT_API_KEY: ${CHAT_API_KEY:-}
-      CHAT_API_BASE: ${CHAT_API_BASE:-}
-      EMBEDDING_UPSTREAM_MODEL: ${EMBEDDING_UPSTREAM_MODEL:?Set EMBEDDING_UPSTREAM_MODEL in .env}
       EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:-}
-      EMBEDDING_API_BASE: ${EMBEDDING_API_BASE:-}
       LITELLM_TELEMETRY: "False"
     ports:
-      - "127.0.0.1:4000:4000"
+      - "127.0.0.1:${LITELLM_PORT:-4000}:4000"
     volumes:
       - ./deploy/litellm/config.yaml:/app/config.yaml:ro
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    depends_on:
+      ollama-init:
+        condition: service_completed_successfully
     healthcheck:
       # This probe checks readiness without sending a billable model request.
       test:
@@ -94,6 +121,23 @@ services:
       qdrant:
         condition: service_healthy
 
+  knowledge-init:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    command: ["knowledge-ingest", "--manifest", "/app/library/papers.json"]
+    environment:
+      <<: *proxy-client
+      QDRANT_URL: http://qdrant:6333
+    volumes:
+      - ./library:/app/library:ro
+    depends_on:
+      litellm:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+    restart: "no"
+
   knowledge-mcp:
     build:
       context: .
@@ -114,10 +158,77 @@ services:
     ports:
       - "127.0.0.1:8002:8002"
     depends_on:
+      knowledge-init:
+        condition: service_completed_successfully
       litellm:
         condition: service_healthy
       qdrant:
         condition: service_healthy
 
+  agent:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    command: ["owl-agent", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      LITELLM_BASE_URL: http://litellm:4000/v1
+      LITELLM_API_KEY: ${LITELLM_MASTER_KEY:?Set LITELLM_MASTER_KEY in .env}
+      AGENT_API_KEY: ${AGENT_API_KEY:-${LITELLM_MASTER_KEY}}
+      AGENT_MODEL: chat
+      AGENT_RETRIEVAL_MODE: ${AGENT_RETRIEVAL_MODE:-vector}
+      OWL_MCP_URL: http://owl-mcp:8001/mcp
+      KNOWLEDGE_MCP_URL: http://knowledge-mcp:8002/mcp
+      ONTOLOGY_ID: ${ONTOLOGY_ID:-demo}
+      AGENT_MAX_STEPS: ${AGENT_MAX_STEPS:-16}
+      AGENT_MAX_TOKENS: ${AGENT_MAX_TOKENS:-4000}
+      AGENT_MAX_TOOL_CALLS: ${AGENT_MAX_TOOL_CALLS:-28}
+      AGENT_MAX_WEB_SEARCHES: ${AGENT_MAX_WEB_SEARCHES:-1}
+      AGENT_MAX_WEB_PAGES: ${AGENT_MAX_WEB_PAGES:-3}
+      AGENT_REQUEST_TIMEOUT: ${AGENT_REQUEST_TIMEOUT:-360}
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      litellm:
+        condition: service_healthy
+      owl-mcp:
+        condition: service_started
+      knowledge-mcp:
+        condition: service_started
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=8)"
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 30s
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:v0.13.3
+    environment:
+      OPENAI_API_BASE_URLS: http://agent:8000/v1
+      OPENAI_API_KEYS: ${AGENT_API_KEY:-${LITELLM_MASTER_KEY}}
+      ENABLE_OPENAI_API: "True"
+      ENABLE_OLLAMA_API: "False"
+      ENABLE_PERSISTENT_CONFIG: "False"
+      # Background generation tasks should not trigger retrieval or web ingestion.
+      ENABLE_TITLE_GENERATION: "False"
+      ENABLE_TAGS_GENERATION: "False"
+      ENABLE_FOLLOW_UP_GENERATION: "False"
+      ENABLE_AUTOCOMPLETE_GENERATION: "False"
+      WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY:-}
+      WEBUI_SECRET_KEY_FILE: /app/backend/data/.webui_secret_key
+    ports:
+      - "127.0.0.1:3000:8080"
+    volumes:
+      - webui_data:/app/backend/data
+    depends_on:
+      agent:
+        condition: service_healthy
+
 volumes:
+  ollama_data:
   qdrant_data:
+  webui_data:

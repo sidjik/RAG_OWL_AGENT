@@ -1,0 +1,152 @@
+[
+  {
+    "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+    "url": "https://arxiv.org/pdf/2005.11401v4",
+    "file": "pdfs/rag.pdf"
+  },
+  {
+    "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+    "url": "https://arxiv.org/pdf/2210.03629v3",
+    "file": "pdfs/react.pdf"
+  },
+  {
+    "title": "Precise Zero-Shot Dense Retrieval without Relevance Labels",
+    "url": "https://aclanthology.org/2023.acl-long.99.pdf",
+    "file": "pdfs/hyde.pdf"
+  },
+  {
+    "title": "Attention Is All You Need",
+    "url": "https://arxiv.org/pdf/1706.03762v7",
+    "file": "pdfs/transformer.pdf"
+  },
+  {
+    "title": "Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks",
+    "url": "https://arxiv.org/pdf/1908.10084v1",
+    "file": "pdfs/sentence-bert.pdf"
+  },
+  {
+    "title": "Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs",
+    "url": "https://arxiv.org/pdf/1603.09320v4",
+    "file": "pdfs/hnsw.pdf"
+  },
+  {
+    "title": "From Local to Global: A Graph RAG Approach to Query-Focused Summarization",
+    "url": "https://arxiv.org/pdf/2404.16130v2",
+    "file": "pdfs/graphrag.pdf"
+  },
+  {
+    "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+    "url": "https://arxiv.org/pdf/2004.04906v1",
+    "file": "pdfs/dpr.pdf"
+  },
+  {
+    "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+    "url": "https://arxiv.org/pdf/2002.08909v1",
+    "file": "pdfs/realm.pdf"
+  },
+  {
+    "title": "Leveraging Passage Retrieval with Generative Models for Open Domain Question Answering",
+    "url": "https://arxiv.org/pdf/2007.01282v1",
+    "file": "pdfs/fusion-in-decoder.pdf"
+  },
+  {
+    "title": "ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT",
+    "url": "https://arxiv.org/pdf/2004.12832v1",
+    "file": "pdfs/colbert.pdf"
+  },
+  {
+    "title": "ColBERTv2: Effective and Efficient Retrieval via Lightweight Late Interaction",
+    "url": "https://arxiv.org/pdf/2112.01488v1",
+    "file": "pdfs/colbert-v2.pdf"
+  },
+  {
+    "title": "Unsupervised Dense Information Retrieval with Contrastive Learning",
+    "url": "https://arxiv.org/pdf/2112.09118v1",
+    "file": "pdfs/contriever.pdf"
+  },
+  {
+    "title": "SimCSE: Simple Contrastive Learning of Sentence Embeddings",
+    "url": "https://arxiv.org/pdf/2104.08821v1",
+    "file": "pdfs/simcse.pdf"
+  },
+  {
+    "title": "Text Embeddings by Weakly-Supervised Contrastive Pre-training",
+    "url": "https://arxiv.org/pdf/2212.03533v1",
+    "file": "pdfs/e5.pdf"
+  },
+  {
+    "title": "C-Pack: Packaged Resources To Advance General Chinese Embedding",
+    "url": "https://arxiv.org/pdf/2309.07597v1",
+    "file": "pdfs/bge.pdf"
+  },
+  {
+    "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+    "url": "https://arxiv.org/pdf/1810.04805v1",
+    "file": "pdfs/bert.pdf"
+  },
+  {
+    "title": "BEIR: A Heterogeneous Benchmark for Zero-shot Evaluation of Information Retrieval Models",
+    "url": "https://arxiv.org/pdf/2104.08663v1",
+    "file": "pdfs/beir.pdf"
+  },
+  {
+    "title": "MTEB: Massive Text Embedding Benchmark",
+    "url": "https://arxiv.org/pdf/2210.07316v1",
+    "file": "pdfs/mteb.pdf"
+  },
+  {
+    "title": "Lost in the Middle: How Language Models Use Long Contexts",
+    "url": "https://arxiv.org/pdf/2307.03172v1",
+    "file": "pdfs/lost-in-the-middle.pdf"
+  },
+  {
+    "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
+    "url": "https://arxiv.org/pdf/2310.11511v1",
+    "file": "pdfs/self-rag.pdf"
+  },
+  {
+    "title": "Corrective Retrieval Augmented Generation",
+    "url": "https://arxiv.org/pdf/2401.15884v1",
+    "file": "pdfs/corrective-rag.pdf"
+  },
+  {
+    "title": "Adaptive-RAG: Learning to Adapt Retrieval-Augmented Large Language Models through Question Complexity",
+    "url": "https://arxiv.org/pdf/2403.14403v1",
+    "file": "pdfs/adaptive-rag.pdf"
+  },
+  {
+    "title": "RAPTOR: Recursive Abstractive Processing for Tree-Organized Retrieval",
+    "url": "https://arxiv.org/pdf/2401.18059v1",
+    "file": "pdfs/raptor.pdf"
+  },
+  {
+    "title": "Query2doc: Query Expansion with Large Language Models",
+    "url": "https://arxiv.org/pdf/2303.07678v1",
+    "file": "pdfs/query2doc.pdf"
+  },
+  {
+    "title": "Active Retrieval Augmented Generation",
+    "url": "https://arxiv.org/pdf/2305.06983v1",
+    "file": "pdfs/flare.pdf"
+  },
+  {
+    "title": "Toolformer: Language Models Can Teach Themselves to Use Tools",
+    "url": "https://arxiv.org/pdf/2302.04761v1",
+    "file": "pdfs/toolformer.pdf"
+  },
+  {
+    "title": "MRKL Systems: A modular, neuro-symbolic architecture that combines large language models, external knowledge sources and discrete reasoning",
+    "url": "https://arxiv.org/pdf/2205.00445v1",
+    "file": "pdfs/mrkl.pdf"
+  },
+  {
+    "title": "Passage Re-ranking with BERT",
+    "url": "https://arxiv.org/pdf/1901.04085v1",
+    "file": "pdfs/bert-reranking.pdf"
+  },
+  {
+    "title": "RAGAS: Automated Evaluation of Retrieval Augmented Generation",
+    "url": "https://arxiv.org/pdf/2309.15217v1",
+    "file": "pdfs/ragas.pdf"
+  }
+]

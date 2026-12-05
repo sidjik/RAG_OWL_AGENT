@@ -1,18 +1,19 @@
-# Public aliases remain stable when upstream providers or models change.
 model_list:
   - model_name: chat
     litellm_params:
-      model: os.environ/CHAT_UPSTREAM_MODEL
+      model: gpt-oss:120b
+      custom_llm_provider: ollama_chat
+      temperature: 0
+      seed: 42
+      api_base: https://ollama.com
       api_key: os.environ/CHAT_API_KEY
-      api_base: os.environ/CHAT_API_BASE
     model_info:
       mode: chat
 
   - model_name: embeddings
     litellm_params:
-      model: os.environ/EMBEDDING_UPSTREAM_MODEL
-      api_key: os.environ/EMBEDDING_API_KEY
-      api_base: os.environ/EMBEDDING_API_BASE
+      model: ollama/embeddinggemma:300m
+      api_base: http://ollama:11434
     model_info:
       mode: embedding
 

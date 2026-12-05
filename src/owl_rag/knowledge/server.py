@@ -9,9 +9,9 @@ import anyio
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 
-from owl_rag.config import configured_generator, configured_store
-from owl_rag.knowledge import KnowledgeService
-from owl_rag.web_search import TavilySearch
+from owl_rag.common.config import configured_generator, configured_store
+from owl_rag.knowledge.service import KnowledgeService
+from owl_rag.knowledge.web import TavilySearch
 
 
 def create_server(service: KnowledgeService, host="127.0.0.1", port=8002) -> FastMCP:
@@ -33,11 +33,27 @@ def create_server(service: KnowledgeService, host="127.0.0.1", port=8002) -> Fas
         workspace: str = "default",
         limit: int = 10,
         source_type: Literal["all", "web", "pdf"] = "all",
+        use_hyde: bool = True,
+        hypothesis: str | None = None,
     ) -> dict[str, Any]:
-        """Search actual indexed document chunks with Qdrant, retaining source metadata."""
+        """Retrieve real chunks using query + HyDE dense search fused by RRF when configured.
+
+        No BM25 is used. Set use_hyde=false for direct query vectors only.
+        Without HYDE_MODEL configured, this uses direct query vectors only.
+        A supplied hypothesis reuses preparation and still respects source_type.
+        """
         return await anyio.to_thread.run_sync(
-            partial(service.search, query, workspace, limit, source_type)
+            partial(service.search, query, workspace, limit, source_type, use_hyde, hypothesis)
         )
+
+    @server.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=True))
+    async def prepare_retrieval(query: str, workspace: str = "default") -> dict[str, Any]:
+        """Create an English search query and synthetic HyDE passage for ontology retrieval.
+
+        Pass both query and hypothesis to OWL vector search/retrieve_context.
+        This calls the configured HyDE LLM, never writes to Qdrant and provides no evidence.
+        """
+        return await anyio.to_thread.run_sync(partial(service.prepare_retrieval, query, workspace))
 
     @server.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=True))
     async def hyde_search(
@@ -46,9 +62,9 @@ def create_server(service: KnowledgeService, host="127.0.0.1", port=8002) -> Fas
         limit: int = 10,
         source_type: Literal["all", "web", "pdf"] = "all",
     ) -> dict[str, Any]:
-        """Generate a hypothetical passage, embed it, and retrieve REAL stored passages.
+        """Fuse direct query and hypothetical-passage vector rankings with RRF.
 
-        The hypothesis is explicitly synthetic, is never persisted, and cannot be cited.
+        Returns REAL stored passages. Requires HYDE_MODEL; never persists the hypothesis.
         """
         return await anyio.to_thread.run_sync(
             partial(service.hyde_search, query, workspace, limit, source_type)
@@ -71,6 +87,26 @@ def create_server(service: KnowledgeService, host="127.0.0.1", port=8002) -> Fas
         """
         return await anyio.to_thread.run_sync(
             partial(service.web_search_and_index, query, workspace, max_results)
+        )
+
+    @server.tool(
+        annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, openWorldHint=True)
+    )
+    async def research_knowledge(
+        query: str,
+        workspace: str = "default",
+        limit: int = 5,
+        allow_web: bool = True,
+        max_results: int = 3,
+        hypothesis: str | None = None,
+    ) -> dict[str, Any]:
+        """Search stored papers/pages first; check evidence coverage, then use web if needed.
+
+        Web results are indexed in Qdrant and retrieved again before being returned as evidence.
+        Without a Tavily key, returns local passages with web_status=unavailable.
+        """
+        return await anyio.to_thread.run_sync(
+            partial(service.research, query, workspace, limit, allow_web, max_results, hypothesis)
         )
 
     return server

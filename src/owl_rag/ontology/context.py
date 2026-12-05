@@ -5,8 +5,8 @@ from typing import Any
 
 from rdflib import OWL, RDF, RDFS, SKOS, XSD, BNode, URIRef
 
-from owl_rag.models import ContextOptions, describe_node, describe_statement
-from owl_rag.ontology import Ontology, sorted_triples
+from owl_rag.common.models import ContextOptions, describe_node, describe_statement
+from owl_rag.ontology.graph import Ontology, sorted_triples
 
 TERMINAL_NAMESPACES = tuple(map(str, (RDF, RDFS, OWL, XSD, SKOS)))
 

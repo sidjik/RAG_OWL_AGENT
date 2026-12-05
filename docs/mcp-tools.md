@@ -11,13 +11,17 @@ Repeat `--ontology ID=PATH` to load multiple ontologies. The registry is fixed a
 | --- | --- | --- |
 | `list_ontologies` | None | Sources, ontology_id, versions and triple counts |
 | `list_classes` | ontology_id, offset=0, limit=100 | A page of full IRIs for explicit owl:Class subjects |
-| `get_entity` | ontology_id, iri | A named subject with its direct named parents/children |
+| `get_entity` | ontology_id, iri | Explicit types/kinds, named parents/children, first 20 outgoing statements, relation count and truncation flag |
 | `get_relations` | ontology_id, node, direction=outgoing, offset=0, limit=100 | Asserted triples; node is a full IRI or _: label |
-| `search_entities` | ontology_id, query, kind=all, mode=lexical, offset=0, limit=20 | Matches, channel scores and supporting RDF statements |
-| `retrieve_context` | ontology_id, query, kind=all, mode=lexical and budgets | Seeds, context nodes and statements, truncation reasons |
+| `search_entities` | ontology_id, query, kind=all, mode=lexical, offset=0, limit=20, hypothesis=null | Matches, channel scores and supporting RDF statements |
+| `retrieve_context` | ontology_id, query, kind=all, mode=lexical, hypothesis=null and budgets | Seeds, context nodes and statements, truncation reasons |
 
 `kind`: all / class / property / individual / ontology / other.
-`mode`: lexical / hybrid; hybrid requires embeddings and Qdrant.
+`mode`: lexical / vector / hybrid. Vector and hybrid require embeddings and Qdrant.
+`vector` fuses query and optional HyDE vectors through RRF, without BM25 or exact-name
+bonuses. `hybrid` adds the BM25 channel and exact-match bonuses. `hypothesis` is
+synthetic text (1–8000 characters) prepared outside OWL MCP; it is never evidence
+and cannot be supplied in lexical mode. Responses report `hyde_used`.
 `direction`: outgoing / incoming / both.
 Pages accept `limit` 1–500 and `offset >= 0`. Responses contain `items`, `total`,
 `offset`, `limit` and `next_offset`, which is null at the end. Entity hierarchy
@@ -50,16 +54,21 @@ Requires EMBEDDING_MODEL and a reachable Qdrant instance. The endpoint is `/mcp`
 
 | Tool | Input | Side effect |
 | --- | --- | --- |
-| `search_knowledge` | query, workspace=default, limit=10, source_type=all | None |
+| `search_knowledge` | query, workspace=default, limit=10, source_type=all, use_hyde=true | Calls the HyDE LLM when configured; no index writes |
 | `hyde_search` | query, workspace=default, limit=10, source_type=all | Calls an LLM; does not write to Qdrant |
+| `prepare_retrieval` | query, workspace=default | Calls the HyDE LLM; returns English query + hypothesis, no evidence or index writes |
 | `web_search_and_index` | query, workspace=default, max_results=5 | Searches the web and writes extracted pages to Qdrant |
+| `research_knowledge` | query, workspace=default, limit=5, allow_web=true, max_results=3, hypothesis=null | Searches local documents, checks coverage, optionally indexes web results and retrieves passages again |
 
-`source_type`: all / web / pdf. The PDF filter is available, but PDF ingestion is
-still planned. `limit`: 1–100; `max_results`: 1–10. `workspace`: 1–64 Latin letters,
+`source_type`: all / web / pdf. The local paper manifest is ingested by `knowledge-init`. `limit`: 1–100; `max_results`: 1–10. `workspace`: 1–64 Latin letters,
 digits, `_` or `-`. It is a query filter, not an access-control system.
 
 HyDE returns `hypothesis`, `hypothesis_is_evidence=false` and `hits` from the actual
-document store. It requires HYDE_MODEL. Cite retrieved hits, not the hypothesis.
+document store, combining direct query and HyDE vectors through RRF. It requires
+HYDE_MODEL. `search_knowledge` uses the same pipeline by default when configured;
+otherwise it reports `hyde_used=false` and uses the question vector alone.
+For OWL retrieval, pass `prepare_retrieval`'s query and hypothesis to a vector-mode
+OWL tool. Cite retrieved hits, not the hypothesis. See [retrieval details](search.md).
 Web search requires TAVILY_API_KEY. Search snippets are included for orientation,
 but only a page's raw_content is indexed. Skipped pages include status/reason.
 

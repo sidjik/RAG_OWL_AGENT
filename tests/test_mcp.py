@@ -1,3 +1,4 @@
+import json
 import sys
 from datetime import timedelta
 
@@ -5,9 +6,9 @@ from conftest import ROOT
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
-from owl_rag.knowledge import KnowledgeService
-from owl_rag.knowledge_server import create_server
-from owl_rag.web_search import WebPage
+from owl_rag.knowledge.server import create_server
+from owl_rag.knowledge.service import KnowledgeService
+from owl_rag.knowledge.web import WebPage
 
 
 async def test_owl_stdio_protocol_and_tool_errors():
@@ -15,7 +16,7 @@ async def test_owl_stdio_protocol_and_tool_errors():
         command=sys.executable,
         args=[
             "-m",
-            "owl_rag.mcp_server",
+            "owl_rag.ontology.server",
             "--ontology",
             f"demo={ROOT / 'examples/ontologies/minimal.owl'}",
         ],
@@ -55,7 +56,13 @@ async def test_owl_stdio_protocol_and_tool_errors():
 async def test_knowledge_tools_and_write_annotation(store):
     server = create_server(KnowledgeService(store))
     tools = await server.list_tools()
-    assert {t.name for t in tools} == {"search_knowledge", "hyde_search", "web_search_and_index"}
+    assert {t.name for t in tools} == {
+        "search_knowledge",
+        "hyde_search",
+        "prepare_retrieval",
+        "research_knowledge",
+        "web_search_and_index",
+    }
     write = next(t for t in tools if t.name == "web_search_and_index")
     assert write.annotations.readOnlyHint is False
     assert "workspace" in write.inputSchema["properties"]
@@ -71,7 +78,12 @@ async def test_knowledge_tool_ingestion_then_hyde(store):
 
     class Generator:
         def generate(self, system, prompt):
-            return "Hypothetical description of vector embedding similarity."
+            return json.dumps(
+                {
+                    "query": "meaning",
+                    "hypothesis": "Hypothetical description of vector embedding similarity.",
+                }
+            )
 
     server = create_server(KnowledgeService(store, Generator(), Web()))
     _, indexed = await server.call_tool("web_search_and_index", {"query": "embedding"})
@@ -79,5 +91,6 @@ async def test_knowledge_tool_ingestion_then_hyde(store):
     before = store.client.count(store.collection, exact=True).count
     _, found = await server.call_tool("hyde_search", {"query": "meaning"})
     assert found["hypothesis_is_evidence"] is False
+    assert found["method"] == "query_hyde_rrf"
     assert found["hits"][0]["url"] == "https://example.org/method"
     assert store.client.count(store.collection, exact=True).count == before

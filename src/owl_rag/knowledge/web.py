@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from typing import Protocol
 from urllib.parse import urlsplit, urlunsplit
 
-import httpx
+from tavily import TavilyClient
 
 
 @dataclass(frozen=True)
@@ -49,22 +49,17 @@ def canonical_url(value: str) -> str:
 
 class TavilySearch:
     def __init__(self, api_key: str, client=None):
-        self.api_key = api_key
-        self.client = client or httpx.Client(timeout=60)
+        self.client = client or TavilyClient(api_key=api_key)
 
     def search(self, query: str, max_results: int) -> list[WebPage]:
-        response = self.client.post(
-            "https://api.tavily.com/search",
-            headers={"Authorization": f"Bearer {self.api_key}"},
-            json={
-                "query": query,
-                "max_results": max_results,
-                "search_depth": "advanced",
-                "include_answer": False,
-                "include_raw_content": "text",
-            },
+        response = self.client.search(
+            query=query,
+            max_results=max_results,
+            search_depth="advanced",
+            include_answer=False,
+            include_raw_content="text",
+            timeout=60,
         )
-        response.raise_for_status()
         return [
             WebPage(
                 url=item["url"],
@@ -72,5 +67,5 @@ class TavilySearch:
                 snippet=item.get("content", ""),
                 text=item.get("raw_content"),
             )
-            for item in response.json().get("results", [])[:max_results]
+            for item in response.get("results", [])[:max_results]
         ]

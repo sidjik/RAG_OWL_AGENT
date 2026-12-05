@@ -1,0 +1,272 @@
+[
+  {
+    "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+    "url": "https://arxiv.org/pdf/2005.11401v4",
+    "file": "pdfs/rag.pdf",
+    "sha256": "23e3249e9a1e75418d82efecab0ea8c4d033b89c93742f63208d47ce01f21233",
+    "bytes": 885323,
+    "pages": 19,
+    "pdf_title": ""
+  },
+  {
+    "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+    "url": "https://arxiv.org/pdf/2210.03629v3",
+    "file": "pdfs/react.pdf",
+    "sha256": "f285b0971ae4a790e402fb93966bed3adde2cf0a04977d08b2b40d6ab0cace69",
+    "bytes": 633805,
+    "pages": 33,
+    "pdf_title": ""
+  },
+  {
+    "title": "Precise Zero-Shot Dense Retrieval without Relevance Labels",
+    "url": "https://aclanthology.org/2023.acl-long.99.pdf",
+    "file": "pdfs/hyde.pdf",
+    "sha256": "cfc80c2ae284e1a3f36b4cec65122cc06707ac8088f107e43b328906305f609d",
+    "bytes": 609521,
+    "pages": 16,
+    "pdf_title": ""
+  },
+  {
+    "title": "Attention Is All You Need",
+    "url": "https://arxiv.org/pdf/1706.03762v7",
+    "file": "pdfs/transformer.pdf",
+    "sha256": "bdfaa68d8984f0dc02beaca527b76f207d99b666d31d1da728ee0728182df697",
+    "bytes": 2215244,
+    "pages": 15,
+    "pdf_title": ""
+  },
+  {
+    "title": "Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks",
+    "url": "https://arxiv.org/pdf/1908.10084v1",
+    "file": "pdfs/sentence-bert.pdf",
+    "sha256": "92366d22fc0521350d6cbe0ad72bcee754f90e88181d7b4a8e2adb1e7e594fec",
+    "bytes": 548961,
+    "pages": 11,
+    "pdf_title": ""
+  },
+  {
+    "title": "Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs",
+    "url": "https://arxiv.org/pdf/1603.09320v4",
+    "file": "pdfs/hnsw.pdf",
+    "sha256": "f78da128a3ea9ac08d37cfe6c4b641f371f88adb677d6d2bf637d90bad8d414a",
+    "bytes": 2636958,
+    "pages": 13,
+    "pdf_title": "Transaction / Regular Paper Title"
+  },
+  {
+    "title": "From Local to Global: A Graph RAG Approach to Query-Focused Summarization",
+    "url": "https://arxiv.org/pdf/2404.16130v2",
+    "file": "pdfs/graphrag.pdf",
+    "sha256": "730f1a9f38d16689900969a3eeeb1b31e45eda1dcc1f37a043afa90aff76c867",
+    "bytes": 6893854,
+    "pages": 26,
+    "pdf_title": ""
+  },
+  {
+    "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+    "url": "https://arxiv.org/pdf/2004.04906v1",
+    "file": "pdfs/dpr.pdf",
+    "sha256": "2b03fbde33c88fcf82091e6325806bd2656ca777032471e182c602c76ccdab01",
+    "bytes": 364271,
+    "pages": 10,
+    "pdf_title": ""
+  },
+  {
+    "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+    "url": "https://arxiv.org/pdf/2002.08909v1",
+    "file": "pdfs/realm.pdf",
+    "sha256": "0ec1a7ab3de5514c6d3baa8af0322816d4ee7cd4c14b9f2c450cbc9da9e6b363",
+    "bytes": 419037,
+    "pages": 12,
+    "pdf_title": ""
+  },
+  {
+    "title": "Leveraging Passage Retrieval with Generative Models for Open Domain Question Answering",
+    "url": "https://arxiv.org/pdf/2007.01282v1",
+    "file": "pdfs/fusion-in-decoder.pdf",
+    "sha256": "5a28f8564317e773387a497c8d2978279e2ee5bccfec7c53dbfac4b826b33b99",
+    "bytes": 323223,
+    "pages": 6,
+    "pdf_title": ""
+  },
+  {
+    "title": "ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT",
+    "url": "https://arxiv.org/pdf/2004.12832v1",
+    "file": "pdfs/colbert.pdf",
+    "sha256": "0f97faf9743e12d2f0108fc65a2639bc9447c09f1a185942ecd525f6de317a95",
+    "bytes": 2385219,
+    "pages": 10,
+    "pdf_title": "ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT"
+  },
+  {
+    "title": "ColBERTv2: Effective and Efficient Retrieval via Lightweight Late Interaction",
+    "url": "https://arxiv.org/pdf/2112.01488v1",
+    "file": "pdfs/colbert-v2.pdf",
+    "sha256": "62fcada0c16bea99d8f5849f194497d9b144496685ba017e7b70999d3397ce1c",
+    "bytes": 864437,
+    "pages": 11,
+    "pdf_title": ""
+  },
+  {
+    "title": "Unsupervised Dense Information Retrieval with Contrastive Learning",
+    "url": "https://arxiv.org/pdf/2112.09118v1",
+    "file": "pdfs/contriever.pdf",
+    "sha256": "e1449706d3963c62964f5ab2603482cb64a861399f3ed105b1bf1e5481312fd5",
+    "bytes": 335004,
+    "pages": 15,
+    "pdf_title": ""
+  },
+  {
+    "title": "SimCSE: Simple Contrastive Learning of Sentence Embeddings",
+    "url": "https://arxiv.org/pdf/2104.08821v1",
+    "file": "pdfs/simcse.pdf",
+    "sha256": "bc6fd719107b57239d631159de1b78077f54be82a4358c65f5fa7d94a943f7d1",
+    "bytes": 1774428,
+    "pages": 16,
+    "pdf_title": ""
+  },
+  {
+    "title": "Text Embeddings by Weakly-Supervised Contrastive Pre-training",
+    "url": "https://arxiv.org/pdf/2212.03533v1",
+    "file": "pdfs/e5.pdf",
+    "sha256": "4af180187db44aa7e655b942f70618e81fac7a7c12539ed229c1eb212a98bc59",
+    "bytes": 472213,
+    "pages": 17,
+    "pdf_title": ""
+  },
+  {
+    "title": "C-Pack: Packaged Resources To Advance General Chinese Embedding",
+    "url": "https://arxiv.org/pdf/2309.07597v1",
+    "file": "pdfs/bge.pdf",
+    "sha256": "198a37bf04c9138516ae9567bec55ebabdb9d5e5d95f4e514f19dc0688b83443",
+    "bytes": 627161,
+    "pages": 17,
+    "pdf_title": ""
+  },
+  {
+    "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+    "url": "https://arxiv.org/pdf/1810.04805v1",
+    "file": "pdfs/bert.pdf",
+    "sha256": "58534a3c000cbcc60ed64e999a2d9ed839edc2d9894e4449e9d79e1118b5e5ba",
+    "bytes": 592173,
+    "pages": 14,
+    "pdf_title": ""
+  },
+  {
+    "title": "BEIR: A Heterogeneous Benchmark for Zero-shot Evaluation of Information Retrieval Models",
+    "url": "https://arxiv.org/pdf/2104.08663v1",
+    "file": "pdfs/beir.pdf",
+    "sha256": "3e34e224ea186759abedb52ebe7e047834f401cbfebc75933540dabf7cee81ca",
+    "bytes": 2482535,
+    "pages": 21,
+    "pdf_title": ""
+  },
+  {
+    "title": "MTEB: Massive Text Embedding Benchmark",
+    "url": "https://arxiv.org/pdf/2210.07316v1",
+    "file": "pdfs/mteb.pdf",
+    "sha256": "8f6c393bf338eff0eccf67848e00e1a36decefeedfe0b2a58322278e8715a191",
+    "bytes": 10790685,
+    "pages": 23,
+    "pdf_title": ""
+  },
+  {
+    "title": "Lost in the Middle: How Language Models Use Long Contexts",
+    "url": "https://arxiv.org/pdf/2307.03172v1",
+    "file": "pdfs/lost-in-the-middle.pdf",
+    "sha256": "c8070998fc12d9652d4f3b2e3094a4d6f438ed47a18539e04f07e5dbb9891f9e",
+    "bytes": 804284,
+    "pages": 15,
+    "pdf_title": ""
+  },
+  {
+    "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
+    "url": "https://arxiv.org/pdf/2310.11511v1",
+    "file": "pdfs/self-rag.pdf",
+    "sha256": "d9eaa1398abac0df67a9d0933a5bf8b6d9d83d2e72da2a486073cd842dd52978",
+    "bytes": 1405127,
+    "pages": 30,
+    "pdf_title": ""
+  },
+  {
+    "title": "Corrective Retrieval Augmented Generation",
+    "url": "https://arxiv.org/pdf/2401.15884v1",
+    "file": "pdfs/corrective-rag.pdf",
+    "sha256": "efc0de696312b1d504419450e5e36aa9bb62be7df9a340bd3ab6d842831f338a",
+    "bytes": 637288,
+    "pages": 13,
+    "pdf_title": ""
+  },
+  {
+    "title": "Adaptive-RAG: Learning to Adapt Retrieval-Augmented Large Language Models through Question Complexity",
+    "url": "https://arxiv.org/pdf/2403.14403v1",
+    "file": "pdfs/adaptive-rag.pdf",
+    "sha256": "b00c3d0f262d386eed4e177c7a3aa0136fba88f76ea521795721c650c2bf7bf0",
+    "bytes": 576607,
+    "pages": 15,
+    "pdf_title": ""
+  },
+  {
+    "title": "RAPTOR: Recursive Abstractive Processing for Tree-Organized Retrieval",
+    "url": "https://arxiv.org/pdf/2401.18059v1",
+    "file": "pdfs/raptor.pdf",
+    "sha256": "01319e2e6e6ecfd504ee1bbda41d023f9e060bd3505ab3c161baa1d6d696cf75",
+    "bytes": 2547113,
+    "pages": 23,
+    "pdf_title": ""
+  },
+  {
+    "title": "Query2doc: Query Expansion with Large Language Models",
+    "url": "https://arxiv.org/pdf/2303.07678v1",
+    "file": "pdfs/query2doc.pdf",
+    "sha256": "dbad6d03e7f29ddbef73d4c9a9bf076fd214e5b95aafd84d87b8b521461b840f",
+    "bytes": 373296,
+    "pages": 9,
+    "pdf_title": ""
+  },
+  {
+    "title": "Active Retrieval Augmented Generation",
+    "url": "https://arxiv.org/pdf/2305.06983v1",
+    "file": "pdfs/flare.pdf",
+    "sha256": "3ff6e5502132ca3983f2cdb90018787735044d17bbeffad434083c699fed7c64",
+    "bytes": 824508,
+    "pages": 24,
+    "pdf_title": ""
+  },
+  {
+    "title": "Toolformer: Language Models Can Teach Themselves to Use Tools",
+    "url": "https://arxiv.org/pdf/2302.04761v1",
+    "file": "pdfs/toolformer.pdf",
+    "sha256": "6d7483d94653008e40c2058a1c22441c92e3713dae278b6361e8efc447c99522",
+    "bytes": 657966,
+    "pages": 17,
+    "pdf_title": ""
+  },
+  {
+    "title": "MRKL Systems: A modular, neuro-symbolic architecture that combines large language models, external knowledge sources and discrete reasoning",
+    "url": "https://arxiv.org/pdf/2205.00445v1",
+    "file": "pdfs/mrkl.pdf",
+    "sha256": "50496293f221729999f03d17867bd0b7a84dba7275196684a1aa6fe06cca7257",
+    "bytes": 766926,
+    "pages": 19,
+    "pdf_title": ""
+  },
+  {
+    "title": "Passage Re-ranking with BERT",
+    "url": "https://arxiv.org/pdf/1901.04085v1",
+    "file": "pdfs/bert-reranking.pdf",
+    "sha256": "987d3fff635fca5e32a38a07ab31ae8c8dfcf5eae96b9e4749b6b88a98b1111a",
+    "bytes": 84219,
+    "pages": 4,
+    "pdf_title": ""
+  },
+  {
+    "title": "RAGAS: Automated Evaluation of Retrieval Augmented Generation",
+    "url": "https://arxiv.org/pdf/2309.15217v1",
+    "file": "pdfs/ragas.pdf",
+    "sha256": "d43a47b0b7df176b108860dd75877c3ee7bfff5b3e4a04e6c169e79a7bc0c0bd",
+    "bytes": 232499,
+    "pages": 8,
+    "pdf_title": ""
+  }
+]

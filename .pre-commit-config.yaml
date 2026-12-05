@@ -22,7 +22,13 @@ repos:
     hooks:
       - id: detect-secrets
         # A reference to an environment variable is not a literal API key.
-        args: [--no-verify, --exclude-secrets, '^os\.environ/[A-Z][A-Z0-9_]*$']
+        # Generated PDF catalog entries contain public SHA-256 file checksums.
+        args:
+          - --no-verify
+          - --exclude-secrets
+          - '^os\.environ/[A-Z][A-Z0-9_]*$'
+          - --exclude-lines
+          - '^\s*"sha256": "[0-9a-f]{64}",?\s*$'
         exclude: ^uv\.lock$
 
   - repo: local
@@ -64,6 +70,11 @@ repos:
           - langgraph==1.2.20
           - fastapi==0.162.4
           - uvicorn==0.54.0
+          - litellm==1.110.2
+          - pypdf==6.21.4
+          - tavily-python==0.8.5
+          - langfuse==4.18.0
+          - langchain-text-splitters==1.2.0
 
   - repo: https://github.com/PyCQA/bandit
     rev: 1.9.4

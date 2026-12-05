@@ -3,9 +3,9 @@ import hashlib
 import pytest
 from rdflib import OWL, RDF, RDFS, BNode, Literal, URIRef
 
-from owl_rag.models import describe_node
-from owl_rag.ontology import Ontology, parse_iri
-from owl_rag.service import OntologyService
+from owl_rag.common.models import describe_node
+from owl_rag.ontology.graph import Ontology, parse_iri
+from owl_rag.ontology.service import OntologyService
 
 
 def test_rdfxml_base_terms_and_provenance(minimal):

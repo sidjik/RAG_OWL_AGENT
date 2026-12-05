@@ -8,7 +8,7 @@ from urllib.parse import unquote, urlsplit
 from rdflib import OWL, RDF, RDFS, BNode, Graph, URIRef
 from rdflib.term import Identifier
 
-from owl_rag.models import Source
+from owl_rag.common.models import Source
 
 FORMATS = {".owl": "xml", ".rdf": "xml", ".xml": "xml", ".ttl": "turtle", ".nt": "nt"}
 SUPPORTED_FORMATS = {"xml", "turtle", "nt"}

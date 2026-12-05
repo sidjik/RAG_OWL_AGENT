@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "owl-graphrag"
-version = "0.1.0"
+version = "0.2.0"
 description = "Ontology retrieval and graph navigation over MCP"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -14,18 +14,31 @@ dependencies = [
   "pydantic>=2.10,<3",
   "rank-bm25>=0.2.2,<0.3",
   "numpy>=2,<3",
-  "qdrant-client>=1.15,<2",
+  "qdrant-client>=1.20,<2",
   "httpx>=0.28,<1",
   "anyio>=4.6,<5",
+  "langgraph>=1,<2",
+  "fastapi>=0.120,<1",
+  "uvicorn>=0.30,<1",
+  "litellm>=1.106.6,<2",
+  "pypdf>=6,<7",
+  "tavily-python>=0.7,<1",
+  "langfuse>=4,<5",
+  "langchain-text-splitters>=1,<2",
+  "python-dotenv>=1,<2",
+  "openai>=2,<4",
+  "jsonschema>=4.20,<5",
 ]
 
 [project.optional-dependencies]
 semantic = ["sentence-transformers>=3,<6"]
 
 [project.scripts]
-owl-inspect = "owl_rag.cli:main"
-owl-mcp = "owl_rag.mcp_server:main"
-knowledge-mcp = "owl_rag.knowledge_server:main"
+owl-inspect = "owl_rag.ontology.cli:main"
+owl-mcp = "owl_rag.ontology.server:main"
+knowledge-mcp = "owl_rag.knowledge.server:main"
+knowledge-ingest = "owl_rag.knowledge.ingest:main"
+owl-agent = "owl_rag.agent.api:main"
 
 [dependency-groups]
 dev = ["pytest>=8,<10", "pytest-asyncio>=0.24,<2", "ruff>=0.9,<1", "pre-commit>=4.7,<5"]
@@ -53,7 +66,7 @@ warn_unused_ignores = true
 warn_redundant_casts = true
 
 [[tool.mypy.overrides]]
-module = ["rank_bm25", "sentence_transformers"]
+module = ["rank_bm25", "sentence_transformers", "tavily", "tavily.*", "jsonschema"]
 ignore_missing_imports = true
 
 [tool.bandit]
