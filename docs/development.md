@@ -1,5 +1,18 @@
 # Checks before committing
 
+## GitHub Actions
+
+[Tests](../.github/workflows/tests.yml) runs the full pytest suite on pushes,
+pull requests and manual workflow dispatch. It uses Python 3.12, uv 0.11.2 and
+the committed `uv.lock`, with dependency caching. No provider secrets, Docker
+services or downloaded research PDFs are required: tests use controlled model
+responses, local HTTP/stdio servers and an in-memory Qdrant client.
+
+Results appear in the repository's Actions tab and pull-request checks. This
+workflow runs tests only; the local pre-commit checks below remain separate.
+
+## Local checks
+
 Install development dependencies with the project:
 
 ```bash
