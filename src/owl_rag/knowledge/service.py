@@ -221,7 +221,7 @@ class KnowledgeService:
                 "warning": "TAVILY_API_KEY is not configured",
             }
         try:
-            indexed = self.web_search_and_index(query, workspace, max_results)
+            indexed = self.web_search_and_index(local["search_query"], workspace, max_results)
         except Exception:
             return {
                 **result,

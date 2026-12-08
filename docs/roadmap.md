@@ -3,7 +3,7 @@
 ## 1. Python retrieval and MCP — implemented
 
 - RDFLib: RDF/XML, Turtle, N-Triples, source provenance and versions.
-- Qdrant query + HyDE vectors, RRF and bounded graph traversal; optional BM25.
+- Document query + HyDE vectors and RRF; separate lexical OWL lookup and bounded graph traversal.
 - OWL MCP and a separate Knowledge MCP.
 - HyDE as query expansion without storing the hypothesis as knowledge.
 - Web search with indexing of extracted pages and metadata.
@@ -28,8 +28,8 @@ Configured live providers have been exercised for chat, embeddings, HyDE and Tav
 These checks establish integration, not factual correctness of arbitrary answers.
 
 Acceptance criterion: users receive cited answers and a clear indication when
-supporting sources are insufficient. Vector + HyDE retrieval is the default;
-the agent selects web search when more sources are needed.
+supporting sources are insufficient. Document research precedes concrete OWL name
+lookups; coverage checks trigger web enrichment when more sources are needed.
 
 ## 3. PDFs and the paper library — implemented; quality evaluation deferred
 
@@ -44,7 +44,7 @@ page references.
 ## 4. Tracing and project delivery — implemented
 
 - Official Langfuse SDK: agent requests, MCP tools, model generations and token usage.
-- Optional local Langfuse Compose stack with generated credentials and project initialization.
+- Local Langfuse in the main Compose stack with generated credentials and project initialization.
 - [Demonstration commands and presentation scenario](demo.md), architecture and limitations.
 - [SDK usage review](sdk-usage.md): standard chunking and RRF delegated to libraries.
 
@@ -53,7 +53,7 @@ page references.
 Automated factual verification of generated architectures and systematic retrieval
 quality evaluation were explicitly deferred. The source registry proves that a
 reference came from retrieval, not that every attached claim is entailed by it.
-Cross-ontology evaluation and BM25 / hybrid / HyDE comparisons are not claimed as done.
+Cross-ontology evaluation and document retrieval / HyDE comparisons are not claimed as done.
 
 Timing depends on model access, embedding hardware and delivery requirements.
 A reasoner and full OWL semantic support are outside this MVP.

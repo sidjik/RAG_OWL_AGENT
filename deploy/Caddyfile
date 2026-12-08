@@ -1,0 +1,7 @@
+{$CHAT_DOMAIN} {
+	reverse_proxy open-webui:8080
+}
+
+{$LANGFUSE_DOMAIN} {
+	reverse_proxy langfuse-web:3000
+}

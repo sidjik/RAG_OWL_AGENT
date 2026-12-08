@@ -1,0 +1,34 @@
+# Public HTTPS entrypoint for deployments behind DNS records.
+# Start with: docker compose -f compose.yaml -f compose.caddy.yaml up -d --build
+services:
+  open-webui:
+    environment:
+      WEBUI_URL: https://${CHAT_DOMAIN:?Set CHAT_DOMAIN in .env}
+
+  langfuse-web:
+    environment:
+      NEXTAUTH_URL: https://${LANGFUSE_DOMAIN:?Set LANGFUSE_DOMAIN in .env}
+
+  caddy:
+    image: caddy:2.10.2-alpine
+    restart: unless-stopped
+    environment:
+      CHAT_DOMAIN: ${CHAT_DOMAIN:?Set CHAT_DOMAIN in .env}
+      LANGFUSE_DOMAIN: ${LANGFUSE_DOMAIN:?Set LANGFUSE_DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      open-webui:
+        condition: service_started
+      langfuse-web:
+        condition: service_healthy
+
+volumes:
+  caddy_data:
+  caddy_config:

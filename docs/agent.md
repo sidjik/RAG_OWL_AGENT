@@ -36,34 +36,28 @@ startup rather than being overridden by saved connection settings.
 
 ## Request flow
 
-1. Validate the text conversation and bind the request's ontology and workspace.
+1. Validate the text conversation, bind the selected ontology, and use the `default` document workspace.
 2. Connect to the MCP servers and discover the supported, allowlisted tools.
-3. Ask Knowledge MCP to prepare an English query and hypothetical answer with the
-   HyDE model. Pass both to OWL MCP in `vector` mode: two cosine searches, RRF,
-   then a bounded graph traversal. BM25 is optional and disabled in this mode.
-4. Ask the chat model whether to inspect entities, navigate relationships, search
-   documents or run web search. Knowledge search also fuses query and HyDE vectors
-   by default when configured. Execute tool calls through MCP.
-   The initial document lookup searches the curated PDF library and reuses the
-   prepared HyDE hypothesis. Generic web articles cannot crowd out research papers
-   in this lookup. Focused follow-up research searches all sources and can use web
-   fallback without spending the web budget on the broad initial question.
-5. Supply structured observations and source IDs to the next model step.
-6. Reserve the last model step for an answer without further tools. Render readable
-   source references; retain versions in the structured API provenance only.
+3. Run `research_knowledge` on the question to retrieve PDF/web evidence first.
+   Document search uses query + HyDE vectors and RRF when configured, assesses
+   coverage, and may index Tavily page text and retrieve again if needed.
+4. The model selects concrete technologies from those passages, resolves names
+   through OWL `search_entities`, and inspects the exact returned IRIs and relations.
+   OWL tools perform lexical lookup/graph traversal only, without embeddings or HyDE.
+5. Supply bounded tool observations and citation IDs to subsequent model steps.
+6. Reserve the last step for a final answer. Distinguish document-supported proposals
+   from asserted ontology facts, especially for technologies not present in the graph.
 
 Web search writes extracted text into Qdrant. The agent must retrieve document
 passages before citing those pages; search snippets and HyDE hypotheses do not
 create source entries. If no supporting source was retrieved, the API returns an
 insufficient-evidence response instead of the model's unsupported draft.
 
-The corpus is English. The preparation model translates retrieval queries while
-the answer model may respond in the user's language. Later vector ontology calls
-also receive automatic HyDE preparation unless a hypothesis was already supplied;
-preparation is cached per query within the request. If preparation fails, the
-agent records a failed tool call and falls back to direct query retrieval with a
-warning. If Knowledge MCP is disabled or the remaining tool budget cannot fit
-preparation plus retrieval, only the direct vector channel is used.
+The corpus is English. Knowledge MCP prepares English document queries and HyDE
+passages; the answer model may respond in the user's language. HyDE is restricted
+to documents and falls back to direct document vectors when unavailable. The agent
+never passes a hypothesis or the complete design question to ontology lookup.
+Without Knowledge MCP, bootstrap research is skipped and OWL tools remain available.
 
 The system prompt lives in `src/owl_rag/agent/prompt.txt`. It requests concise prose,
 exact checks of ontology relationships, and separate evidence for separate methods.
@@ -99,14 +93,13 @@ not a proof that every model claim is semantically entailed by its citation.
 | `AGENT_REQUEST_TIMEOUT` | 360 seconds | Total request deadline, including MCP connection setup |
 | `AGENT_CALL_TIMEOUT` | 60 seconds | Model / MCP call timeout |
 | `AGENT_TOOL_CHARS` | 16000 | Maximum serialized tool observation size |
-| `AGENT_TOTAL_TOOL_CHARS` | 64000 | Total tool observation character budget |
+| `AGENT_TOTAL_TOOL_CHARS` | 128000 | Total tool observation character budget |
 | `AGENT_MAX_TOKENS` | 4000 | Maximum output tokens per chat-model call |
-| `AGENT_RETRIEVAL_MODE` | vector | Ontology retrieval mode; query + HyDE vectors with RRF, no BM25 |
 
-Per-call timeouts, character limits, token limits and retrieval mode can be set
+Per-call timeouts, character limits, token limits can be set
 for a host process. To override them in Docker, add the corresponding variables to
 the agent's `environment` section in [compose.yaml](../compose.yaml). The common
-step, tool, web, request and retrieval-mode settings are already forwarded from `.env`
+step, tool, web and request settings are already forwarded from `.env`
 by Compose. `AGENT_MAX_STEPS` counts answer-model iterations; HyDE generations happen
 inside MCP tool calls and consume the tool-call and timeout budgets instead.
 An empty assistant response without text or tool calls is retried once within the
@@ -120,8 +113,9 @@ hidden reasoning is excluded. Grouped failures expose only their underlying exce
 types, without provider exception text or credentials.
 
 The model cannot override the selected `ontology_id` or `workspace` through tool
-arguments. `workspace` is still a query filter, not per-user authorization. This
-local deployment shares a default document workspace between WebUI conversations.
+arguments. Agent requests always use the `default` document workspace. Workspace
+is a query filter, not per-user authorization; this local deployment shares the
+default document workspace between WebUI conversations.
 Arguments are validated with the MCP tool's JSON Schema before sending an RPC.
 Validation also precedes automatic HyDE preparation and web-quota reservation.
 An invalid enum returns its allowed values; an absent entity asks the model to
@@ -153,13 +147,13 @@ Example request body:
   "model": "owl-agent",
   "messages": [{"role": "user", "content": "What is the parent of Computer?"}],
   "stream": false,
-  "ontology_id": "demo",
-  "workspace": "default"
+  "ontology_id": "demo"
 }
 ```
 
 Supported fields are `model`, plain-text `messages`, `stream`, `temperature`,
-`n=1`, and the `ontology_id` / `workspace` extensions. The model defaults to
+`n=1`, and the `ontology_id` extension. Document retrieval always uses the
+`default` workspace. The model defaults to
 `owl-agent`. Client temperature values are accepted for compatibility but overridden
 with 0; generation always uses seed 42. Embedding calls do not use sampling parameters.
 A conversation may contain up to 80 messages, 16000 characters per
@@ -192,6 +186,6 @@ Start the MCP servers and LiteLLM, then run:
 uv run --env-file .env owl-agent --port 8000
 ```
 
-Use the host MCP URLs from `.env.example`. For a lexical-only OWL server, set
-`AGENT_RETRIEVAL_MODE=lexical`. An empty `KNOWLEDGE_MCP_URL` disables that connection.
+Use the host MCP URLs from `.env.example`. To use only the ontology service, set
+`KNOWLEDGE_MCP_URL` to an empty string. OWL lookup needs no embeddings.
 See [Docker setup](docker.md) and the [MCP tools](mcp-tools.md) for service details.

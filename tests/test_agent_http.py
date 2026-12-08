@@ -56,8 +56,35 @@ async def test_agent_api_to_http_mcp_and_model(minimal, store):
             content = "A hypothetical passage for retrieval."
         else:
             assert any(
-                "Initial retrieved context" in str(m.get("content")) for m in body["messages"]
+                "Initial document research" in str(m.get("content")) for m in body["messages"]
             )
+            if not any(m["role"] == "tool" for m in body["messages"]):
+                return {
+                    "id": "chatcmpl-tools",
+                    "object": "chat.completion",
+                    "created": 0,
+                    "model": "chat",
+                    "choices": [
+                        {
+                            "index": 0,
+                            "finish_reason": "tool_calls",
+                            "message": {
+                                "role": "assistant",
+                                "content": None,
+                                "tool_calls": [
+                                    {
+                                        "id": "inspect",
+                                        "type": "function",
+                                        "function": {
+                                            "name": "owl__get_entity",
+                                            "arguments": '{"iri":"https://example.org/demo/Computer"}',
+                                        },
+                                    }
+                                ],
+                            },
+                        }
+                    ],
+                }
             content = "Computer subclasses Hardware. [S1]"
         return {
             "id": "chatcmpl-test",
@@ -108,7 +135,6 @@ async def test_agent_api_to_http_mcp_and_model(minimal, store):
             knowledge_url=knowledge_url + "/mcp",
             llm_base_url=llm_url + "/v1",
             llm_api_key=test_key,
-            retrieval_mode="lexical",
             api_key=test_key,
         )
         async with serve(create_app(settings)) as agent_url:
@@ -126,4 +152,6 @@ async def test_agent_api_to_http_mcp_and_model(minimal, store):
                 payload = response.json()
                 assert payload["sources"][0]["source"]["version"] == minimal.source.version
                 assert "Hardware" in payload["choices"][0]["message"]["content"]
-                assert len(calls) == 2  # One sync HyDE call, one async agent call.
+                assert (
+                    len(calls) == 3
+                )  # One sync generation, one tool-selection and one answer call.

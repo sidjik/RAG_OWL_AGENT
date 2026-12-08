@@ -117,7 +117,7 @@ async def test_generation_uses_sdk_usage_without_hidden_reasoning(trace_exporter
     assert "max_tokens" in generation_input
 
 
-async def test_retrieval_trace_shows_prepared_arguments(
+async def test_retrieval_trace_separates_document_hyde_from_ontology_lookup(
     trace_exporter, monkeypatch, minimal, store
 ):
     client, exporter = trace_exporter
@@ -128,13 +128,28 @@ async def test_retrieval_trace_shows_prepared_arguments(
             return '{"query":"Computer","hypothesis":"Computer is hardware."}'
 
     class Model:
+        calls = 0
+
         async def complete(self, messages, tools, temperature=None):
+            self.calls += 1
+            if self.calls == 1:
+                return Turn.model_validate(
+                    {
+                        "tool_calls": [
+                            {
+                                "id": "lookup",
+                                "function": {
+                                    "name": "owl__search_entities",
+                                    "arguments": '{"query":"Computer"}',
+                                },
+                            }
+                        ]
+                    }
+                )
             return Turn(content="Computer is hardware. [S1]")
 
     async with (
-        create_connected_server_and_client_session(
-            owl_server(OntologyService([minimal], store))
-        ) as owl,
+        create_connected_server_and_client_session(owl_server(OntologyService([minimal]))) as owl,
         create_connected_server_and_client_session(
             knowledge_server(KnowledgeService(store, Generator()))
         ) as knowledge,
@@ -152,7 +167,13 @@ async def test_retrieval_trace_shows_prepared_arguments(
             "default",
         )
     client.flush()
-    tool = next(s for s in exporter.get_finished_spans() if s.name == "owl__retrieve_context")
+    tool = next(s for s in exporter.get_finished_spans() if s.name == "owl__search_entities")
     arguments = json.loads(tool.attributes["langfuse.observation.input"])
     assert arguments["query"] == "Computer"
-    assert arguments["hypothesis"] == "Computer is hardware."
+    assert "hypothesis" not in arguments and "mode" not in arguments
+    research = next(
+        s for s in exporter.get_finished_spans() if s.name == "knowledge__research_knowledge"
+    )
+    result = json.loads(research.attributes["langfuse.observation.output"])
+    assert result["data"]["search_query"] == "Computer"
+    assert result["data"]["hyde_used"] is True

@@ -2,8 +2,7 @@
 
 from rdflib import RDF, URIRef
 
-from owl_rag.common.models import ContextOptions, Direction, Kind, SearchMode, describe_statement
-from owl_rag.common.vector_store import VectorStore
+from owl_rag.common.models import ContextOptions, Direction, Kind, describe_statement
 from owl_rag.ontology.context import graph_context
 from owl_rag.ontology.graph import Ontology, parse_iri, parse_node, sorted_triples
 from owl_rag.ontology.search import EntityIndex, entity_kinds
@@ -23,7 +22,7 @@ def page(items: list, offset: int, limit: int) -> dict:
 
 
 class OntologyService:
-    def __init__(self, ontologies: list[Ontology], vector_store: VectorStore | None = None):
+    def __init__(self, ontologies: list[Ontology]):
         if not ontologies:
             raise ValueError("At least one ontology is required")
         self.documents: dict[str, Ontology] = {}
@@ -33,11 +32,7 @@ class OntologyService:
             if identifier in self.documents:
                 raise ValueError(f"Duplicate ontology_id: {identifier}")
             self.documents[identifier] = ontology
-            self.indices[identifier] = EntityIndex(
-                ontology.graph,
-                vector_store,
-                {"ontology_id": identifier, "version": ontology.source.version},
-            )
+            self.indices[identifier] = EntityIndex(ontology.graph)
 
     def document(self, ontology_id: str) -> Ontology:
         if ontology_id not in self.documents:
@@ -107,20 +102,16 @@ class OntologyService:
         ontology_id: str,
         query: str,
         kind: Kind = "all",
-        mode: SearchMode = "lexical",
         offset: int = 0,
         limit: int = 20,
-        hypothesis: str | None = None,
     ) -> dict:
         doc = self.document(ontology_id)
         index = self.indices[ontology_id]
-        hits = index.search(query, kind, mode, hypothesis)
+        hits = index.search(query, kind)
         return {
             "source": doc.source.model_dump(),
             "query": query,
-            "mode": mode,
-            "hyde_used": hypothesis is not None,
-            "embedding_model": index.embedding_model,
+            "mode": "lexical",
             **page(
                 [
                     {**hit.model_dump(), "documentation_urls": doc.documentation_urls(hit.iri)}
@@ -136,19 +127,16 @@ class OntologyService:
         ontology_id: str,
         query: str,
         kind: Kind = "all",
-        mode: SearchMode = "lexical",
         options: ContextOptions | None = None,
-        hypothesis: str | None = None,
     ) -> dict:
         doc = self.document(ontology_id)
         options = options or ContextOptions()
-        hits = self.indices[ontology_id].search(query, kind, mode, hypothesis)
+        hits = self.indices[ontology_id].search(query, kind)
         seeds = hits[: options.seed_limit]
         return {
             "source": doc.source.model_dump(),
             "query": query,
-            "mode": mode,
-            "hyde_used": hypothesis is not None,
+            "mode": "lexical",
             "options": options.model_dump(),
             "search_total": len(hits),
             "seeds": [

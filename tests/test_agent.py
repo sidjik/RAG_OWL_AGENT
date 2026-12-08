@@ -35,65 +35,91 @@ class ScriptedModel:
 
 
 @pytest.mark.parametrize("valid_hyde", [True, False])
-async def test_default_retrieval_prepares_english_query_and_hyde(minimal, store, valid_hyde):
+async def test_documents_are_retrieved_before_concrete_ontology_lookup(minimal, store, valid_hyde):
+    from owl_rag.knowledge.service import COVERAGE_SYSTEM
+
     prompts = []
 
     class Generator:
         def generate(self, system, prompt):
-            prompts.append(prompt)
-            assert "English" in system
+            prompts.append((system, prompt))
+            if system == COVERAGE_SYSTEM:
+                return '{"sufficient":true}'
             if not valid_hyde:
                 return "not valid JSON"
-            return json.dumps({"query": "Computer", "hypothesis": "Computer is hardware."})
+            return '{"query":"Computer","hypothesis":"Computer is hardware."}'
 
-    owl = create_server(OntologyService([minimal], store))
-    knowledge = create_knowledge_server(KnowledgeService(store, Generator()))
+    service = KnowledgeService(store, Generator())
+    service.index_web_page(
+        "https://docs.example.org/computers",
+        "Computer manual",
+        "Computer is hardware and can run software. " * 8,
+        "Computer",
+        "default",
+    )
     async with (
-        create_connected_server_and_client_session(owl) as owl_session,
-        create_connected_server_and_client_session(knowledge) as knowledge_session,
+        create_connected_server_and_client_session(
+            create_server(OntologyService([minimal]))
+        ) as owl,
+        create_connected_server_and_client_session(create_knowledge_server(service)) as knowledge,
     ):
-        toolbox = MCPToolbox(
-            {"owl": owl_session, "knowledge": knowledge_session}, "demo", "default"
-        )
+        toolbox = MCPToolbox({"owl": owl, "knowledge": knowledge}, "demo", "default")
         await toolbox.discover()
+        for name in ("owl__search_entities", "owl__retrieve_context"):
+            schema = toolbox.specs[name].parameters["properties"]
+            assert "mode" not in schema and "hypothesis" not in schema
 
         @asynccontextmanager
-        async def connector(settings, ontology_id, workspace):
+        async def connector(*args):
             yield toolbox
 
-        model = ScriptedModel([{"content": "Computer is a subclass of Hardware. [S1]"}])
-        runner = AgentRunner(AgentSettings(), model, connector)
-        result = await runner.run(
+        model = ScriptedModel(
+            [
+                {
+                    "tool_calls": [
+                        {
+                            "id": "lookup",
+                            "function": {
+                                "name": "owl__search_entities",
+                                "arguments": '{"query":"Computer"}',
+                            },
+                        }
+                    ]
+                },
+                {
+                    "tool_calls": [
+                        {
+                            "id": "inspect",
+                            "function": {
+                                "name": "owl__get_entity",
+                                "arguments": '{"iri":"https://example.org/demo/Computer"}',
+                            },
+                        }
+                    ]
+                },
+                {"content": "Computer is a subclass of Hardware. [S3]"},
+            ]
+        )
+        result = await AgentRunner(AgentSettings(), model, connector).run(
             [{"role": "user", "content": "Что такое Computer?"}], "demo", "default"
         )
-        assert prompts == ["Что такое Computer?"]
         assert [t["tool"] for t in result.tools] == [
-            "knowledge__prepare_retrieval",
-            "owl__retrieve_context",
-            "knowledge__search_knowledge",
+            "knowledge__research_knowledge",
+            "owl__search_entities",
+            "owl__get_entity",
         ]
-        assert result.tools[0]["error"] is (not valid_hyde)
-        assert result.tools[1]["error"] is False
         initial = next(
             m
             for m in model.calls[0][0]
-            if str(m.get("content", "")).startswith("Initial retrieved context")
+            if str(m.get("content", "")).startswith("Initial document research")
         )
-        observation = json.loads(initial["content"].split("\n", 1)[1])
-        assert observation["data"]["query"] == ("Computer" if valid_hyde else prompts[0])
-        assert observation["data"]["mode"] == "vector"
-        assert observation["data"]["hyde_used"] is valid_hyde
-        assert ("hyde_cosine" in observation["data"]["seeds"][0]["scores"]) is valid_hyde
-        if not valid_hyde:
-            assert "retrieval_warning" in observation["data"]
-        assert result.sources and all(source["type"] == "ontology" for source in result.sources)
-        assert not any("hypothesis" in source for source in result.sources)
-        documents = next(
-            m
-            for m in model.calls[0][0]
-            if str(m.get("content", "")).startswith("External document context")
-        )
-        assert json.loads(documents["content"].split("\n", 1)[1])["data"]["hits"] == []
+        research = json.loads(initial["content"].split("\n", 1)[1])["data"]
+        assert research["hits"] and research["hits"][0]["source_type"] == "web"
+        assert research["hyde_used"] is valid_hyde
+        assert research["search_query"] == ("Computer" if valid_hyde else "Что такое Computer?")
+        assert result.sources[0]["type"] == "ontology"
+        assert len(prompts) == 2  # Document HyDE and coverage only, never OWL expansion.
+        assert all(not t["error"] for t in result.tools)
 
 
 @asynccontextmanager
@@ -180,17 +206,17 @@ async def test_agent_preserves_argument_feedback_for_correction(minimal):
                         }
                     ]
                 },
-                {"content": "Computer is a class. [S2]"},
+                {"content": "Computer is a class. [S1]"},
             ]
         )
-        result = await AgentRunner(AgentSettings(retrieval_mode="lexical"), model, connector).run(
+        result = await AgentRunner(AgentSettings(), model, connector).run(
             [{"role": "user", "content": "Computer"}], "demo", "default"
         )
         feedback = next(m["content"] for m in model.calls[1][0] if m["role"] == "tool")
         assert "Allowed values" in feedback and "invalid_arguments" in feedback
         assert "timed out" not in feedback
-        assert result.tools[1]["error_type"] == "invalid_arguments"
-        assert result.tools[2]["error"] is False
+        assert result.tools[0]["error_type"] == "invalid_arguments"
+        assert result.tools[1]["error"] is False
 
 
 async def test_mcp_scope_binding_and_graph_grounded_answer(minimal):
@@ -213,18 +239,27 @@ async def test_mcp_scope_binding_and_graph_grounded_answer(minimal):
         model = ScriptedModel(
             [
                 {
-                    "content": "Computer is a subclass of Hardware. [S1] [S999]",
-                }
+                    "tool_calls": [
+                        {
+                            "id": "inspect",
+                            "function": {
+                                "name": "owl__retrieve_context",
+                                "arguments": '{"query":"Computer"}',
+                            },
+                        }
+                    ]
+                },
+                {"content": "Computer is a subclass of Hardware. [S1] [S999]"},
             ]
         )
-        runner = AgentRunner(AgentSettings(retrieval_mode="lexical"), model, connector)
+        runner = AgentRunner(AgentSettings(), model, connector)
         result = await runner.run([{"role": "user", "content": "Computer"}], "demo", "default")
         assert "[S1]" not in result.answer and "[S999]" not in result.answer
         assert result.sources[0]["source"]["version"] == minimal.source.version
         statements = result.sources[0]["evidence"]["statements"]
         assert any(s["statement"]["object"]["value"].endswith("Hardware") for s in statements)
         assert result.tools[0]["tool"] == "owl__retrieve_context"
-        assert result.model_steps == 1
+        assert result.model_steps == 2
 
 
 async def test_tool_loop_and_reserved_final_step(minimal):
@@ -251,15 +286,15 @@ async def test_tool_loop_and_reserved_final_step(minimal):
                         }
                     ]
                 },
-                {"content": "The parent is Hardware. [S2]"},
+                {"content": "The parent is Hardware. [S1]"},
             ]
         )
-        runner = AgentRunner(AgentSettings(max_steps=2, retrieval_mode="lexical"), model, connector)
+        runner = AgentRunner(AgentSettings(max_steps=2), model, connector)
         result = await runner.run([{"role": "user", "content": "Computer"}], "demo", "default")
-        assert result.model_steps == 2 and len(result.tools) == 2
+        assert result.model_steps == 2 and len(result.tools) == 1
         assert model.calls[-1][1] == []
         assert any(m["role"] == "tool" for m in model.calls[-1][0])
-        assert result.sources[0]["id"] == "S2"
+        assert result.sources[0]["id"] == "S1"
 
 
 async def test_empty_evidence_does_not_present_model_claims(minimal):
@@ -270,7 +305,7 @@ async def test_empty_evidence_does_not_present_model_claims(minimal):
             yield toolbox
 
         runner = AgentRunner(
-            AgentSettings(retrieval_mode="lexical"),
+            AgentSettings(),
             ScriptedModel([{"content": "Unsupported invented fact"}]),
             connector,
         )
@@ -514,10 +549,10 @@ async def test_agent_web_ingestion_retrieval_and_budgets(minimal, store):
                             call("find", "knowledge__search_knowledge", {"query": "embedding"})
                         ]
                     },
-                    {"content": "Embeddings represent meaning. [S2]"},
+                    {"content": "Embeddings represent meaning. [S1]"},
                 ]
             )
-            runner = AgentRunner(AgentSettings(retrieval_mode="lexical"), model, connector)
+            runner = AgentRunner(AgentSettings(), model, connector)
             result = await runner.run([{"role": "user", "content": "Computer"}], "demo", "local")
             assert web.calls == [3]
             assert len(result.tools) == 4
@@ -587,10 +622,10 @@ async def test_rejected_web_call_does_not_spend_search_quota(minimal, store, nam
                 {"content": "Retrieved context. [S1]"},
             ]
         )
-        result = await AgentRunner(AgentSettings(retrieval_mode="lexical"), model, connector).run(
+        result = await AgentRunner(AgentSettings(max_web_searches=2), model, connector).run(
             [{"role": "user", "content": "Computer"}], "demo", "default"
         )
-        assert web.calls == 1
+        assert web.calls == 2
         assert result.tools[1]["error_type"] == "invalid_arguments"
         assert result.tools[2]["error"] is False
 
@@ -630,13 +665,13 @@ async def test_malformed_tool_json_is_logged_and_consumes_attempt_budget(minimal
                 {"content": "Computer is hardware. [S1]"},
             ]
         )
-        settings = AgentSettings(retrieval_mode="lexical", max_tool_calls=2)
+        settings = AgentSettings(max_tool_calls=1)
         result = await AgentRunner(settings, model, connector).run(
             [{"role": "user", "content": "Computer"}], "demo", "default"
         )
-        assert rpc_names == ["retrieve_context"]
-        assert result.tools[1]["error_type"] == "invalid_arguments"
-        assert result.tools[2]["error_type"] == "tool_budget"
+        assert rpc_names == []
+        assert result.tools[0]["error_type"] == "invalid_arguments"
+        assert result.tools[1]["error_type"] == "tool_budget"
 
 
 def test_clean_answer_keeps_internal_provenance_and_hides_metadata():
@@ -681,8 +716,23 @@ async def test_model_length_limit_is_reported(minimal):
         async def connector(settings, ontology_id, workspace):
             yield toolbox
 
-        model = ScriptedModel([{"content": "Partial answer. [S1]", "finish_reason": "length"}])
-        runner = AgentRunner(AgentSettings(retrieval_mode="lexical"), model, connector)
+        model = ScriptedModel(
+            [
+                {
+                    "tool_calls": [
+                        {
+                            "id": "inspect",
+                            "function": {
+                                "name": "owl__get_entity",
+                                "arguments": '{"iri":"https://example.org/demo/Computer"}',
+                            },
+                        }
+                    ]
+                },
+                {"content": "Partial answer. [S1]", "finish_reason": "length"},
+            ]
+        )
+        runner = AgentRunner(AgentSettings(), model, connector)
         result = await runner.run([{"role": "user", "content": "Computer"}], "demo", "default")
         assert result.finish_reason == "length"
         assert "length limit" in result.answer

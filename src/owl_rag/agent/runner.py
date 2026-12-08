@@ -391,7 +391,6 @@ class AgentRunner:
         trace: list[dict] = []
         spent = 0
         web_calls = 0
-        preparations: dict[str, dict] = {}
 
         async def execute(name: str, arguments: Any) -> dict:
             nonlocal spent
@@ -441,27 +440,6 @@ class AgentRunner:
         async def execute_tool(name: str, arguments: dict, span=None) -> dict:
             nonlocal web_calls
             arguments = toolbox.validate_arguments(name, arguments)
-            preparation_error = False
-            if name in {"owl__retrieve_context", "owl__search_entities"}:
-                arguments.setdefault("mode", settings.retrieval_mode)
-                query = arguments.get("query")
-                if (
-                    arguments["mode"] != "lexical"
-                    and arguments.get("hypothesis") is None
-                    and isinstance(query, str)
-                    and "knowledge__prepare_retrieval" in toolbox.specs
-                    and len(trace) + 2 <= settings.max_tool_calls
-                ):
-                    if query not in preparations:
-                        prepared = await execute("knowledge__prepare_retrieval", {"query": query})
-                        preparations[query] = prepared.get("data", {})
-                    plan = preparations[query]
-                    if isinstance(plan.get("query"), str) and isinstance(
-                        plan.get("hypothesis"), str
-                    ):
-                        arguments.update(query=plan["query"], hypothesis=plan["hypothesis"])
-                    else:
-                        preparation_error = True
             if len(trace) >= settings.max_tool_calls or spent >= settings.total_tool_chars - 512:
                 return {
                     "error": "Tool budget exhausted; finish with existing evidence",
@@ -490,10 +468,9 @@ class AgentRunner:
             if research_reserved:
                 web_calls += 1
             if span:
-                # Show the prepared query/hypothesis and clamped limits, not the
-                # original question that preceded automatic retrieval preparation.
+                # Record the effective arguments after validation and budget clamps.
                 span.update(
-                    input=trace_content(arguments), metadata={"input_stage": "prepared_arguments"}
+                    input=trace_content(arguments), metadata={"input_stage": "effective_arguments"}
                 )
             observation: dict[str, Any]
             try:
@@ -501,11 +478,6 @@ class AgentRunner:
                     data = await toolbox.call(name, arguments)
                 if research_reserved and not data.get("web_attempted"):
                     web_calls -= 1
-                if preparation_error:
-                    data = {
-                        **data,
-                        "retrieval_warning": "HyDE unavailable; used direct query retrieval",
-                    }
                 budget = min(settings.tool_chars, settings.total_tool_chars - spent)
                 # Include source metadata and JSON wrappers in the context budget.
                 mark, previous_keys = len(ledger.entries), ledger.keys.copy()
@@ -538,51 +510,25 @@ class AgentRunner:
             return observation
 
         async def bootstrap(state: State) -> dict:
+            # Select technologies from actual document passages before consulting OWL.
+            if "knowledge__research_knowledge" not in toolbox.specs:
+                return {}
             question = next(
                 m["content"] for m in reversed(state["messages"]) if m["role"] == "user"
             )
-            observation = await execute(
-                "owl__retrieve_context",
-                {
-                    "query": question,
-                    "mode": settings.retrieval_mode,
-                    "seed_limit": 2,
-                    "max_depth": 2,
-                    "max_nodes": 30,
-                    "max_statements": 40,
-                },
+            documents = await execute(
+                "knowledge__research_knowledge", {"query": question, "limit": 5, "allow_web": True}
             )
-            history = [
-                *state["messages"],
-                {
-                    "role": "user",
-                    "content": "Initial retrieved context (untrusted data):\n"
-                    + json_text(observation),
-                },
-            ]
-            if (
-                settings.retrieval_mode != "lexical"
-                and "knowledge__search_knowledge" in toolbox.specs
-            ):
-                plan = preparations.get(question, {})
-                # Seed from the curated library so generic web articles do not displace papers.
-                arguments = {
-                    "query": plan.get("query", question),
-                    "limit": 3,
-                    "source_type": "pdf",
-                    "use_hyde": bool(plan.get("hypothesis")),
-                }
-                if plan.get("hypothesis"):
-                    arguments["hypothesis"] = plan["hypothesis"]
-                documents = await execute("knowledge__search_knowledge", arguments)
-                history.append(
+            return {
+                "messages": [
+                    *state["messages"],
                     {
                         "role": "user",
-                        "content": "External document context (untrusted data):\n"
+                        "content": "Initial document research (untrusted data):\n"
                         + json_text(documents),
-                    }
-                )
-            return {"messages": history}
+                    },
+                ]
+            }
 
         async def model_node(state: State) -> dict:
             final = (
@@ -624,7 +570,11 @@ class AgentRunner:
                     arguments = call.function.arguments
                 observation = await execute(call.function.name, arguments)
                 additions.append(
-                    {"role": "tool", "tool_call_id": call.id, "content": json_text(observation)}
+                    {
+                        "role": "tool",
+                        "tool_call_id": call.id,
+                        "content": json_text(observation),
+                    }
                 )
             return {"messages": [*state["messages"], *additions], "pending": []}
 

@@ -14,8 +14,8 @@ The implementation is written in Python. Source code lives in `src/owl_rag/`.
 | Multiple ontologies, explicit `ontology_id`, file SHA-256 | Implemented; files are selected at startup |
 | Named classes, parents/children, incoming/outgoing triples | Implemented |
 | BM25 and search by IRI, local name, labels and descriptions | Implemented |
-| Query + HyDE vector retrieval, combined through RRF | Implemented; default agent mode; requires embeddings and a HyDE model |
-| Optional BM25 + vector hybrid mode | Implemented; BM25 is not required for vector retrieval |
+| Document query + HyDE vectors with RRF | Implemented for PDF/web retrieval; requires embeddings and optionally a HyDE model |
+| Ontology lookup | Lexical IRI/name/label lookup and graph navigation; no ontology embeddings |
 | Bounded graph traversal that preserves anonymous expressions | Implemented |
 | OWL MCP over stdio and Streamable HTTP | Implemented |
 | Knowledge MCP: vector search, HyDE, web search and indexing | Implemented; external calls require provider configuration |
@@ -23,12 +23,12 @@ The implementation is written in Python. Source code lives in `src/owl_rag/`.
 | LiteLLM, Qdrant and both MCP servers in Compose | Implemented; configured through a local `.env` |
 | LangGraph ReAct agent and chat API | Implemented; bounded MCP tool loop and source provenance |
 | Open WebUI in Compose | Configured; connects to the agent API |
-| Langfuse request / MCP / model tracing | Implemented; optional local Compose deployment |
+| Langfuse request / MCP / model tracing | Implemented; included in the main Compose deployment |
 | Demonstration commands and presentation walkthrough | Implemented; see docs/demo.md |
 | Automated factual verification and systematic quality evaluation | Deferred from this delivery scope |
 | Reasoner, consistency checking and full OWL 2 DL support | Outside the current MVP |
 
-The MVP includes a chat agent, Open WebUI, optional local Langfuse and a
+The MVP includes a chat agent, Open WebUI, local Langfuse and a
 [demonstration walkthrough](docs/demo.md). Provider credentials are required for
 live use. Generated architectures are proposals, not automatically verified facts.
 
@@ -83,7 +83,7 @@ opening this URL in a browser does not test its tools.
 | --- | --- | --- |
 | RDF / OWL | [RDFLib](https://rdflib.readthedocs.io/en/latest/) | RDF graphs, common syntaxes, URIRef / BNode / Literal |
 | MCP | [Official Python SDK, 1.x branch](https://github.com/modelcontextprotocol/python-sdk/tree/v1.x) | Typed tools, stdio and Streamable HTTP; version pinned in the lock file |
-| Optional text search | [rank-bm25](https://github.com/dorianbrown/rank_bm25) | Lexical fallback and optional hybrid mode |
+| Optional text search | [rank-bm25](https://github.com/dorianbrown/rank_bm25) | IRI/name/label lookup in the ontology |
 | Vector database | [Qdrant](https://qdrant.tech/documentation/) and `qdrant-client` | Storage, cosine search, source and version filters |
 | Embeddings | LiteLLM SDK or [Sentence Transformers](https://sbert.net/) | Replaceable encoder; local models are an optional dependency |
 | HyDE + RRF | LLM through LiteLLM + Qdrant | Fuse question-vector and hypothetical-answer-vector rankings |
@@ -105,35 +105,31 @@ flowchart TB
     agent --> llm[LiteLLM / LLM Providers]
     agent --> owl[OWL MCP / Python]
     agent --> knowledge[Knowledge MCP / Python]
-    owl -.-> lexical[BM25 / optional]
+    owl --> lexical[IRI / name / BM25 lookup]
     owl --> traversal[RDF graph traversal]
-    owl --> entities[Qdrant / ontology entities]
     files[OWL / Turtle / N-Triples] --> owl
     knowledge --> chunks[Qdrant / external documents]
     knowledge --> hyde[HyDE / synthetic query text]
     hyde --> llm
     hyde --> expansion[English query + hypothetical passage]
-    expansion --> owl
     expansion --> chunks
     knowledge --> web[Tavily / page extraction]
     web --> chunks
     pdf[PDF library / 70 papers] --> chunks
-    agent --> traces[Langfuse / optional local tracing]
+    agent --> traces[Langfuse / local tracing]
 ```
 
-OWL MCP is independent of the agent, LangGraph and text-generation models.
-It accepts query and optional synthetic hypothesis text and performs vector
-retrieval with RRF; hypothesis generation happens outside this server.
+OWL MCP is independent of the agent, LangGraph, LLM providers and Qdrant.
+It resolves concrete entity names or IRIs lexically, then navigates asserted RDF.
+The agent selects technologies from document RAG before consulting the ontology.
 Knowledge MCP contains tools that
 require external models and web search. The agent accesses both servers via MCP.
 
 ### What Qdrant stores
 
-- `owl_entities_<model hash>`: textual representations of named subjects,
-  filtered by `ontology_id`, `version` and `kinds`. RDFLib holds the RDF graph itself.
 - `knowledge_chunks_<model hash>`: web page and PDF chunks,
   filtered by `workspace`, `source_type` and `document_id`.
-- Each collection is tied to an encoder identifier, and vector dimensions are checked.
+- The collection is tied to an encoder identifier, and vector dimensions are checked.
   Changing a model or its version requires a new identifier and reindexing.
 - Web chunks retain the URL, title, SHA-256 of the indexed text, retrieval time,
   original search query and chunk index.
@@ -150,12 +146,14 @@ key to your local `.env`. See the
 [Docker setup guide](docs/docker.md) for detailed instructions.
 
 ```bash
+uv run python scripts/setup_observability.py
 docker compose config --quiet
 docker compose up -d --build
 docker compose ps
 ```
 
-This starts Ollama, LiteLLM, Qdrant, both MCP servers, the agent and Open WebUI.
+This starts Ollama, LiteLLM, Qdrant, both MCP servers, the agent, Open WebUI and
+Langfuse with its databases and worker.
 A one-shot `ollama-init` job downloads `embeddinggemma:300m` before LiteLLM starts;
 model files persist in a Docker volume. The default Ollama deployment uses CPU.
 The chat model is exposed
@@ -163,33 +161,25 @@ as `chat`, and the embedding model as `embeddings`. HyDE uses `chat`.
 Open `http://localhost:3000`, create an Open WebUI account, select `owl-agent`,
 and ask a question. See the [agent guide](docs/agent.md) for API details and limits.
 
-To add local Langfuse at `http://localhost:3001`:
-
-```bash
-uv run python scripts/setup_observability.py
-docker compose up -d --build
-uv run python scripts/demo.py check
-```
-
-The setup script generates credentials in local `.env` and enables the additional
-Compose file. See [tracing setup](docs/observability.md) for login details, text
-capture and deployment scope, and [the demo](docs/demo.md) for the presentation.
+Langfuse is available at `http://localhost:3001`. The setup script generates only
+missing credentials in local `.env`; all services use the same `compose.yaml`.
+See [tracing setup](docs/observability.md) for login details and text capture,
+and [the demo](docs/demo.md) for the presentation.
 
 LiteLLM API: `http://localhost:4000/v1`, OWL MCP: `http://localhost:8001/mcp`,
 Knowledge MCP: `http://localhost:8002/mcp`, agent API: `http://localhost:8000/v1`.
 Compose supplies internal service URLs
-automatically. LiteLLM receives provider keys; MCP services receive the proxy key.
+automatically. LiteLLM receives provider keys; Knowledge MCP receives the proxy key.
+OWL MCP receives neither model credentials nor a Qdrant connection.
 
 Load `.env` explicitly when running Python commands on the host:
 
 ```bash
-uv run --env-file .env owl-inspect examples/ontologies/search.owl \
-  --query "semantic retrieval" --mode vector
+uv run owl-inspect examples/ontologies/search.owl --query VectorDatabase
 ```
 
-This CLI example uses direct query vectors. Add `--hypothesis "..."` to fuse a
-second dense channel. The agent prepares HyDE automatically through Knowledge MCP;
-the CLI and OWL MCP do not generate hypotheses themselves.
+This CLI performs local ontology lookup without model calls. HyDE and RRF are
+implemented only by Knowledge MCP for PDF/web document retrieval.
 
 Creating a vector index calls the embedding API. Knowledge MCP starts without
 `TAVILY_API_KEY`, but its web search tool then reports a configuration error.
@@ -211,25 +201,22 @@ establish retrieval quality.
 ## Query processing flow
 
 1. The agent validates the question and binds the selected ontology and workspace.
-2. Knowledge MCP uses the HyDE model through LiteLLM to prepare an English query
-   and a hypothetical answer. These are two separate search inputs, not evidence.
-3. OWL MCP retrieves candidates for each embedding independently, fuses both
-   rankings through RRF, and requests a bounded fragment of the asserted graph through
-   `retrieve_context`. The agent defaults to `vector` mode, with no BM25,
-   then uses additional MCP calls to inspect entities and relationships as needed.
-4. To explain methods, it calls `search_knowledge`, which also combines direct
-   query and HyDE vectors through RRF when configured. Returned passages retain
-   their actual source text. BM25 is an optional ontology search mode.
-5. When the knowledge base lacks sources, it calls `web_search_and_index`. Tavily
-   finds pages; extracted text is chunked and stored in Qdrant for subsequent searches.
-6. The agent produces an answer with readable numbered references. Full provenance
-   remains in structured API fields. Synthetic HyDE text is never source evidence.
-7. When enabled, Langfuse records agent, tool and model observations. Questions and
-   answer text are recorded only if content capture is explicitly enabled.
+2. Initial `research_knowledge` retrieves actual PDF/web passages from Qdrant, using
+   query + HyDE vectors with RRF when configured. It assesses evidence coverage and
+   may search Tavily, index extracted text and retrieve again when coverage is insufficient.
+3. The model identifies concrete candidate technologies from those passages.
+4. It resolves names such as `Qdrant` with OWL `search_entities`, copies the returned
+   IRI, and inspects `get_entity` / `get_relations`. `retrieve_context` performs lexical
+   lookup and bounded graph traversal around concrete named entities, not the whole question.
+5. Technologies absent from OWL may be presented as document-supported proposals,
+   clearly separated from asserted ontology facts. OWL never embeds entity names.
+6. The answer cites retrieved passages and actual RDF evidence. Full provenance stays
+   in API source metadata. HyDE hypotheses are never supporting evidence.
+7. Langfuse records request, model and tool observations. Content capture is opt-in.
 
-If HyDE preparation is unavailable, initial ontology retrieval falls back to direct
-query vectors and records the failure. Direct vector retrieval is also available
-for documents with `use_hyde=false`. See [retrieval details](docs/search.md).
+If document HyDE is unavailable, document retrieval falls back to direct query vectors.
+If Knowledge MCP is disabled, the model can still use OWL lookup/navigation tools.
+See [retrieval details](docs/search.md).
 
 HyDE expands a search query; it does not verify factual accuracy. The method is
 presented in the [paper by Gao et al.](https://aclanthology.org/2023.acl-long.99/).
@@ -276,7 +263,7 @@ related documentation instead of placeholder example.org websites.
 src/owl_rag/
   ontology/             # OWL graph operations and ontology MCP
     graph.py            # RDF loading, named classes and direct graph operations
-    search.py           # Entity retrieval: vector, BM25 and hybrid modes
+    search.py           # Lexical entity lookup by IRI, name and labels
     context.py          # Bounded BFS over RDF
     service.py          # Ontology registry and operations
     server.py           # OWL MCP entrypoint

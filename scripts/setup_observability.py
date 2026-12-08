@@ -3,7 +3,7 @@
 import secrets
 from pathlib import Path
 
-from dotenv import dotenv_values, set_key
+from dotenv import dotenv_values, set_key, unset_key
 
 
 def project_key(prefix: str) -> str:
@@ -33,8 +33,9 @@ def main():
         if not current.get(name):
             set_key(path, name, value)
     set_key(path, "LANGFUSE_TRACING_ENABLED", "true")
-    if not current.get("COMPOSE_FILE"):
-        set_key(path, "COMPOSE_FILE", "compose.yaml:compose.observability.yaml")
+    # Migrate the previous two-file setup without changing custom Compose overrides.
+    if current.get("COMPOSE_FILE") == "compose.yaml:compose.observability.yaml":
+        unset_key(path, "COMPOSE_FILE")
     path.chmod(0o600)
     print("Langfuse configured in local .env; existing credentials were preserved.")
     print("Run docker compose up -d --build, then open http://localhost:3001.")

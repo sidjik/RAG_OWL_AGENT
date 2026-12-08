@@ -12,9 +12,9 @@ Console commands (`owl-inspect`, `owl-mcp`, `knowledge-mcp`, `knowledge-ingest` 
    BNode and Literal kept as distinct types. Start with `Ontology.load`,
    `parents`, `children` and the corresponding tests in `tests/test_ontology.py`.
 2. `common/models.py`: RDF terms are converted to JSON while preserving language and datatype.
-3. `ontology/search.py`: named subjects become documents. Vector mode combines query and
-   optional HyDE rankings through `common/fusion.py`; BM25 is available as a separate mode.
-4. `common/vector_store.py`: an encoder produces vectors, and Qdrant stores them with
+3. `ontology/search.py`: named subjects become a local lexical index for IRI/name/label
+   lookup. There are no ontology embeddings; `common/fusion.py` is used only for documents.
+4. `common/vector_store.py`: a document encoder produces vectors, and Qdrant stores them with
    metadata. A mandatory scope restricts each query.
 5. `ontology/context.py`: a BFS queue, cycle protection, depth limits and count budgets.
 6. `ontology/service.py`: selects a specific ontology and returns results with source metadata.

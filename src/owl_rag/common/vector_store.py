@@ -1,4 +1,4 @@
-"""Qdrant adapter shared by ontology entities and external document chunks."""
+"""Qdrant adapter for external PDF and web document chunks."""
 
 import hashlib
 from dataclasses import dataclass

@@ -4,7 +4,8 @@ Requires Docker Engine and Docker Compose 2.20.3+. The main file is
 [compose.yaml](../compose.yaml) at the repository root. The previous
 `deploy/compose.yaml` path remains available as a wrapper using `include`.
 
-Optional local Langfuse and automatic project initialization are described in
+Local Langfuse is included in the main Compose file. Credential generation and
+automatic project initialization are described in
 [observability.md](observability.md). A presentation walkthrough and CLI commands
 are in [demo.md](demo.md).
 
@@ -68,6 +69,30 @@ services:
 This GPU override requires Compose 2.30+; the base stack keeps its existing minimum.
 See the [official Ollama Docker guide](https://docs.ollama.com/docker).
 
+### Public HTTPS with Caddy
+
+For a server deployment, the optional [compose.caddy.yaml](../compose.caddy.yaml)
+adds Caddy as the public HTTPS entrypoint. Point DNS A/AAAA records for
+`CHAT_DOMAIN` and `LANGFUSE_DOMAIN` at the server, allow inbound TCP ports 80 and
+443 (and optionally UDP 443), then set these values in the server's `.env`:
+
+```dotenv
+CHAT_DOMAIN=chat.example.com
+LANGFUSE_DOMAIN=langfuse.example.com
+```
+
+Start the base stack together with the Caddy override from the repository root:
+
+```bash
+docker compose -f compose.yaml -f compose.caddy.yaml config --quiet
+docker compose -f compose.yaml -f compose.caddy.yaml up -d --build
+```
+
+Caddy obtains and renews TLS certificates automatically. Open WebUI is served at
+`https://chat.example.com` and Langfuse at `https://langfuse.example.com`. Keep
+the existing `.env` credentials on the server. Other services remain bound to
+localhost as in the base Compose file; only Caddy publishes public ports.
+
 LiteLLM's `provider/model-id` format, `api_key`, `api_base` and `os.environ/NAME`
 references are described in the
 [official documentation](https://docs.litellm.ai/docs/proxy/configs).
@@ -89,6 +114,7 @@ An exit status of 0 is expected. See [the library guide](../library/README.md).
 From the repository root, after filling in `.env`:
 
 ```bash
+uv run python scripts/setup_observability.py
 docker compose config --quiet
 docker compose up -d --build
 docker compose ps
@@ -109,6 +135,7 @@ to fill in. Upstream model IDs are read directly from the mounted LiteLLM YAML.
 | Knowledge MCP | `http://localhost:8002/mcp` |
 | Agent API | `http://localhost:8000/v1` |
 | Open WebUI | `http://localhost:3000` |
+| Langfuse | `http://localhost:3001` |
 
 MCP containers use `http://litellm:4000/v1` and `http://qdrant:6333` internally;
 Compose supplies these addresses. The example's `LITELLM_BASE_URL` and `QDRANT_URL`
@@ -120,10 +147,9 @@ MCP services receive the proxy key rather than model-provider keys. Local develo
 uses the master key; user virtual keys and database-backed model management are not
 configured here.
 
-On startup, OWL MCP creates embeddings for entities in the selected ontology,
-which calls the embedding API. For an invalid endpoint, model or key, check LiteLLM
-and OWL MCP logs. Container readiness probes do not call models; a healthy LiteLLM
-process does not establish that upstream models are working.
+OWL MCP loads RDF and builds a local lexical index; it needs no provider keys,
+embeddings or Qdrant. Knowledge MCP and PDF ingestion use embeddings through
+LiteLLM. A healthy proxy does not prove that upstream model calls succeed.
 
 LiteLLM runs without PostgreSQL: models are configured in YAML rather than through
 the Admin UI. Its image is pinned to the official
@@ -134,10 +160,10 @@ the Admin UI. Its image is pinned to the official
 ```bash
 curl --fail http://localhost:4000/health/readiness
 uv run --env-file .env owl-inspect examples/ontologies/search.owl \
-  --query "vector database" --mode vector
+  --query VectorDatabase
 ```
 
-The second command makes real embedding requests. MCP endpoints are intended for
+The second command performs local lexical lookup without model calls. MCP endpoints are intended for
 an MCP client or Inspector. Open WebUI is available at `http://localhost:3000`. Create the initial account,
 select `owl-agent` and ask about the configured ontology. The API also supports
 text chat clients directly; see the [agent guide](agent.md).

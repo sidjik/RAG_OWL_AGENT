@@ -1,4 +1,3 @@
-import numpy as np
 import pytest
 from rdflib import OWL, Graph, URIRef
 
@@ -68,65 +67,19 @@ def test_bm25_labels_descriptions_names_and_filters(search_ontology, minimal):
     assert hit.evidence[0].object.language == "ru"
     with pytest.raises(ValueError):
         index.search(" ")
-    with pytest.raises(ValueError, match="Hybrid"):
-        index.search("hello", mode="hybrid")
 
 
-def test_qdrant_hybrid_and_version_isolation(search_ontology, minimal, store):
-    service = OntologyService([search_ontology, minimal], store)
-    result = service.search_entities("search", "meaning representation", mode="hybrid")
-    assert result["items"]
-    assert result["items"][0]["iri"].startswith("https://example.org/search/")
-    assert "embedding" in result["items"][0]["matched_fields"]
-    assert "rrf" in result["items"][0]["scores"]
-    assert all(
-        "class" in hit["kinds"]
-        for hit in service.search_entities("search", "meaning", kind="class", mode="hybrid")[
-            "items"
-        ]
-    )
-    assert store.search("meaning", {"ontology_id": "missing"}) == []
-    assert store.search("meaning", {"ontology_id": "search", "version": "stale"}) == []
-    assert all(
-        h["ontology_id"] == "demo" for h in store.search("computer", {"ontology_id": "demo"})
-    )
-
-
-def test_vector_mode_fuses_hyde_without_bm25_or_exact_bonus(minimal, store):
-    class Encoder:
-        model_id = "test-encoder-v1"
-
-        def encode(self, texts):
-            vectors = {"Alpha": [1.0, 0.0], "Beta": [0.0, 1.0], "Gamma": [1.0, 1.0]}
-            return np.asarray([vectors[t.removeprefix("urn:")] for t in texts])
-
-    store.encoder = Encoder()
-    graph = Graph().parse(
-        data="""
-        @prefix owl: <http://www.w3.org/2002/07/owl#> .
-        <urn:Alpha> a owl:Class . <urn:Beta> a owl:Class . <urn:Gamma> a owl:Class .
-    """,
-        format="turtle",
-    )
-    doc = Ontology(source=minimal.source, graph=graph)
-    service = OntologyService([doc], store)
-
-    class ForbiddenBM25:
-        def get_scores(self, _):
-            raise AssertionError("Vector mode must not evaluate BM25")
-
-    service.indices["demo"].bm25 = ForbiddenBM25()
-    result = service.search_entities("demo", "urn:Alpha", mode="vector", hypothesis="urn:Beta")
-    assert result["hyde_used"] is True
-    best = result["items"][0]
-    assert best["iri"] == "urn:Gamma"
-    assert best["score"] == pytest.approx(2 / 62)
-    assert set(best["scores"]) == {"cosine", "hyde_cosine", "rrf"}
-    assert len(result["items"]) == 3
-    assert all(hit["evidence"] for hit in result["items"])
-    assert not any("urn:Beta" == t["object"]["value"] for t in best["evidence"])
-    with pytest.raises(ValueError, match="hypothesis"):
-        service.search_entities("demo", "urn:Alpha", mode="lexical", hypothesis="urn:Beta")
+def test_ontology_lookup_is_local_and_names_are_checked_in_each_ontology(search_ontology, minimal):
+    service = OntologyService([search_ontology, minimal])
+    result = service.search_entities("search", "VectorDatabase", kind="class")
+    assert result["mode"] == "lexical"
+    assert result["items"][0]["iri"] == "https://example.org/search/VectorDatabase"
+    assert service.search_entities("demo", "VectorDatabase")["items"] == []
+    assert "embedding_model" not in result and "hyde_used" not in result
+    assert set(result["items"][0]["scores"]) == {"bm25", "exact"}
+    # Removed vector APIs must not silently perform embedding lookups.
+    with pytest.raises(TypeError):
+        service.search_entities("search", "VectorDatabase", mode="vector")
 
 
 def test_context_restrictions_depth_and_limits(minimal):

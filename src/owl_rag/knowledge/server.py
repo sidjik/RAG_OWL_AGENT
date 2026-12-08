@@ -48,9 +48,9 @@ def create_server(service: KnowledgeService, host="127.0.0.1", port=8002) -> Fas
 
     @server.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=True))
     async def prepare_retrieval(query: str, workspace: str = "default") -> dict[str, Any]:
-        """Create an English search query and synthetic HyDE passage for ontology retrieval.
+        """Create an English search query and synthetic HyDE passage for document retrieval.
 
-        Pass both query and hypothesis to OWL vector search/retrieve_context.
+        Pass both query and hypothesis to search_knowledge or research_knowledge.
         This calls the configured HyDE LLM, never writes to Qdrant and provides no evidence.
         """
         return await anyio.to_thread.run_sync(partial(service.prepare_retrieval, query, workspace))

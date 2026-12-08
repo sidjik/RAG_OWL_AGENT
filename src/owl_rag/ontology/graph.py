@@ -21,12 +21,16 @@ class Ontology:
 
     @classmethod
     def load(cls, ontology_id: str, path: str | Path, format: str | None = None) -> "Ontology":
-        if not ontology_id.strip() or ontology_id != ontology_id.strip():
+        ontology_id = ontology_id.strip()
+        # if not ontology_id.strip() or ontology_id != ontology_id.strip():
+        if not ontology_id:
             raise ValueError("ontology_id must be non-empty and have no surrounding whitespace")
+
         path = Path(path).resolve(strict=True)
         syntax = format or FORMATS.get(path.suffix.lower())
         if syntax not in SUPPORTED_FORMATS:
             raise ValueError("Supported formats: xml (RDF/XML), turtle, nt. Specify --format.")
+
         data = path.read_bytes()
         if not data.strip():
             raise ValueError(f"Empty ontology: {path}")
@@ -50,18 +54,28 @@ class Ontology:
 
     def named_classes(self) -> list[URIRef]:
         return sorted(
-            {s for s in self.graph.subjects(RDF.type, OWL.Class) if isinstance(s, URIRef)},
+            {
+                s
+                for s in self.graph.subjects(RDF.type, OWL.Class)
+                if isinstance(s, URIRef)  # if because owl have unnamed classes
+            },
             key=str,
         )
 
     def resolve_class(self, name: str) -> URIRef:
-        matches = [iri for iri in self.named_classes() if str(iri) == name]
-        if not matches:
-            matches = [iri for iri in self.named_classes() if local_name(iri) == name]
+
+        # match the full iri first -> fall back to the local name.
+        matches = [iri for iri in self.named_classes() if str(iri) == name] or [
+            iri for iri in self.named_classes() if local_name(iri) == name
+        ]
+
         if not matches:
             raise ValueError(f"Named owl:Class not found: {name}")
+
+        # multiple classes share this local name; require a full IRI
         if len(matches) > 1:
             raise ValueError(f"Ambiguous class name {name!r}; use the full IRI: {matches}")
+
         return matches[0]
 
     def parents(self, iri: URIRef) -> list[str]:
@@ -75,7 +89,8 @@ class Ontology:
         )
 
     def documentation_urls(self, iri: str | URIRef) -> list[str]:
-        """Related documentation annotations, never replacements for RDF identifiers."""
+        # Related documentation annotations,
+        # never replacements for RDF identifiers.
         urls = set()
         annotations = list(self.graph.predicate_objects(URIRef(iri)))
         preferred = [(p, v) for p, v in annotations if p == RDFS.seeAlso]
@@ -100,11 +115,13 @@ class Ontology:
 
 
 def local_name(iri: str | URIRef) -> str:
+    # return name from iri
     value = str(iri).rstrip("/")
     return unquote(value.rsplit("#", 1)[-1].rsplit("/", 1)[-1].rsplit(":", 1)[-1])
 
 
 def parse_iri(value: str) -> URIRef:
+    # validation for create URIRef instance
     if not value or any(c.isspace() or c in '<>"{}|\\^`' for c in value):
         raise ValueError("Expected an absolute IRI without whitespace")
     try:
@@ -117,6 +134,7 @@ def parse_iri(value: str) -> URIRef:
 
 
 def parse_node(value: str) -> URIRef | BNode:
+    # parse node for check if this unname node
     if value.startswith("_:"):
         if len(value) == 2 or any(c.isspace() for c in value):
             raise ValueError("Invalid blank node identifier")
@@ -125,5 +143,6 @@ def parse_node(value: str) -> URIRef | BNode:
 
 
 def sorted_triples(graph: Graph, node: Identifier, direction: str) -> list[tuple]:
+    # find all relation for some node
     pattern = (node, None, None) if direction == "outgoing" else (None, None, node)
     return sorted(graph.triples(pattern), key=lambda t: tuple(term.n3() for term in t))

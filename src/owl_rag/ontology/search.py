@@ -1,15 +1,12 @@
-"""Entity documents, dense retrieval with optional HyDE, and optional BM25."""
+"""Lexical entity lookup by IRI, name, labels and descriptions. No embedding calls."""
 
 import re
 from dataclasses import dataclass
 
-import numpy as np
 from rank_bm25 import BM25Plus
 from rdflib import OWL, RDF, RDFS, SKOS, Graph, Literal, URIRef
 
-from owl_rag.common.fusion import fuse_rankings
-from owl_rag.common.models import Kind, SearchHit, SearchMode, describe_statement
-from owl_rag.common.vector_store import VectorRecord, VectorStore
+from owl_rag.common.models import Kind, SearchHit, describe_statement
 from owl_rag.ontology.graph import local_name
 
 LABELS = {RDFS.label, SKOS.prefLabel, SKOS.altLabel}
@@ -71,16 +68,7 @@ def entity_kinds(types: set[URIRef]) -> list[str]:
 
 
 class EntityIndex:
-    def __init__(
-        self,
-        graph: Graph,
-        vector_store: VectorStore | None = None,
-        scope: dict[str, str] | None = None,
-    ):
-        self.vector_store = vector_store
-        self.scope = scope or {}
-        if vector_store and not {"ontology_id", "version"}.issubset(self.scope):
-            raise ValueError("Ontology vector index requires ontology_id and version")
+    def __init__(self, graph: Graph):
         outgoing: dict[URIRef, list[tuple]] = {}
         for triple in graph:
             if isinstance(triple[0], URIRef):
@@ -110,57 +98,20 @@ class EntityIndex:
         # delta=0: no baseline score for documents that do not contain query words.
         # BM25Plus IDF is positive even in tiny ontologies with common words.
         self.bm25 = BM25Plus(corpus, k1=1.2, b=0.75, delta=0) if any(corpus) else None
-        if vector_store:
-            vector_store.upsert(
-                [
-                    VectorRecord(
-                        key=f"{self.scope}:{entity.iri}",
-                        text=text,
-                        metadata={
-                            **self.scope,
-                            "iri": str(entity.iri),
-                            "kinds": entity.kinds,
-                            "source_type": "ontology",
-                        },
-                    )
-                    for entity, text in zip(self.entities, self.texts, strict=True)
-                ]
-            )
-
-    @property
-    def embedding_model(self) -> str | None:
-        return self.vector_store.encoder.model_id if self.vector_store else None
 
     def search(
         self,
         query: str,
         kind: Kind = "all",
-        mode: SearchMode = "lexical",
-        hypothesis: str | None = None,
     ) -> list[SearchHit]:
         query = query.strip()
         if not query or len(query.encode("utf-8")) > 4096:
             raise ValueError("query must contain 1..4096 UTF-8 bytes after trimming")
         if kind not in {"all", "class", "property", "individual", "ontology", "other"}:
             raise ValueError("Invalid entity kind")
-        if mode not in {"lexical", "vector", "hybrid"}:
-            raise ValueError("mode must be lexical, vector or hybrid")
-        if mode != "lexical" and self.vector_store is None:
-            raise ValueError(
-                "Vector/Hybrid search requires an explicitly configured embedding model"
-            )
-        if hypothesis is not None:
-            if mode == "lexical":
-                raise ValueError("hypothesis requires vector or hybrid mode")
-            if not hypothesis.strip() or len(hypothesis) > 8000:
-                raise ValueError("hypothesis must contain 1..8000 characters")
         query_tokens = list(dict.fromkeys(tokens(query)))
         word_set = set(query_tokens)
-        lexical = (
-            self.bm25.get_scores(query_tokens)
-            if self.bm25 and mode != "vector"
-            else np.zeros(len(self.entities))
-        )
+        lexical = self.bm25.get_scores(query_tokens) if self.bm25 else [0.0] * len(self.entities)
         candidates = [i for i, e in enumerate(self.entities) if kind == "all" or kind in e.kinds]
         exact = {}
         for i in candidates:
@@ -179,43 +130,6 @@ class EntityIndex:
                 )
             )
         scores = {i: float(lexical[i]) + exact[i] for i in candidates}
-        cosine: dict[int, float] = {}
-        hyde_cosine: dict[int, float] = {}
-        rrf: dict[int, float] = {}
-        if mode != "lexical" and self.vector_store is not None:
-            scope = {**self.scope, "source_type": "ontology"}
-            if kind != "all":
-                scope["kinds"] = kind
-            channels = self.vector_store.search_channels(query, scope, hypothesis)
-            indices = {str(entity.iri): i for i, entity in enumerate(self.entities)}
-            cosine = {
-                indices[hit["iri"]]: hit["score"]
-                for hit in channels["query"]
-                if hit.get("iri") in indices
-            }
-            hyde_cosine = {
-                indices[hit["iri"]]: hit["score"]
-                for hit in channels.get("hyde", [])
-                if hit.get("iri") in indices
-            }
-            # Fuse only the best 50 per channel; a kind filter is applied before ranking.
-            lexical_order = sorted(
-                (i for i in candidates if scores[i] > 0),
-                key=lambda i: (-scores[i], str(self.entities[i].iri)),
-            )[:50]
-            if mode == "hybrid":
-                channels["bm25"] = [
-                    {"iri": str(self.entities[i].iri), "score": scores[i]} for i in lexical_order
-                ]
-            # RRF combines independently ranked lists. Dense mode has no BM25 or exact bonus.
-            rrf = {
-                indices[hit["iri"]]: hit["score"]
-                for hit in fuse_rankings(channels, key="iri")
-                if hit["iri"] in indices
-            }
-            scores = {
-                i: rrf.get(i, 0.0) + (exact[i] if mode == "hybrid" else 0.0) for i in candidates
-            }
         hits = []
         for i in sorted(candidates, key=lambda i: (-scores[i], str(self.entities[i].iri))):
             if scores[i] <= 0:
@@ -230,21 +144,11 @@ class EntityIndex:
                     matched_fields.add(field)
                     if triple:
                         evidence.add(triple)
-            if i in cosine:
-                matched_fields.add("embedding")
-            if i in hyde_cosine:
-                matched_fields.add("hyde_embedding")
             if not evidence:
                 evidence.update(t for t in entity.triples if t[1] == RDF.type)
                 if not evidence:
                     evidence.update(entity.triples[:1])
-            parts = {"bm25": float(lexical[i]), "exact": exact[i]} if mode != "vector" else {}
-            if i in cosine:
-                parts["cosine"] = cosine[i]
-            if i in rrf:
-                parts["rrf"] = rrf[i]
-            if i in hyde_cosine:
-                parts["hyde_cosine"] = hyde_cosine[i]
+            parts = {"bm25": float(lexical[i]), "exact": exact[i]}
             hits.append(
                 SearchHit(
                     iri=str(entity.iri),

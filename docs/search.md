@@ -1,58 +1,32 @@
 # Retrieval, Qdrant and HyDE
 
-## Ontology entities
+## Ontology lookup
 
-The index contains named subjects of the RDF graph. Each document includes the
-IRI local name, rdfs:label, skos:prefLabel / altLabel, rdfs:comment, skos:definition
-and DC/DCTerms description. Language tags are retained in the underlying triples.
-Named objects without outgoing triples are not currently included in this index.
+OWL MCP does not create embeddings or use Qdrant. The local index contains named
+RDF subjects and supports lexical lookup by full IRI, local name, labels and descriptions.
+Anonymous nodes remain available through graph navigation rather than name search.
+Our bundled ontology has no descriptive labels/comments, so embedding entity names
+would provide little grounding. Vector/hybrid modes and the OWL hypothesis parameter
+have been removed from the MCP and CLI interfaces.
 
-The agent defaults to `vector` mode. Qdrant runs two independent cosine searches:
-one for the English question and one for a hypothetical answer (HyDE). Both ranked
-candidate lists are combined using reciprocal rank fusion (RRF). BM25 and exact-name
-bonuses do not participate in this mode. The OWL MCP server accepts the optional
-`hypothesis` as input; it never calls a text-generation model itself. Without a
-hypothesis, vector mode uses the question channel alone and reports `hyde_used=false`.
+The agent first uses document RAG to identify concrete technologies. It then calls
+`search_entities(query="Qdrant")` to obtain an exact IRI and inspects its actual
+relationships. A technology missing from the ontology can be recommended from
+retrieved documents, but its ontology membership/relations must not be invented.
 
-The agent obtains English query text and a hypothetical passage through Knowledge
-MCP's `prepare_retrieval`, using the `HYDE_MODEL` alias in LiteLLM. Non-English user
-questions are translated for retrieval; answers may still use the user's language.
-Preparation extracts a concise semantic query and preserves domain identifiers
-and substantive constraints. Instructions about tables, diagrams, citation format
-and tool execution stay in the user request rather than the search query.
-Preparation is cached per question within one agent request. If preparation fails,
-the agent falls back to direct query retrieval and records a warning and failed tool call.
+Lexical lookup uses BM25Plus with k1=1.2, b=0.75, delta=0 and bonuses for exact
+IRI (8) or case-insensitive name/label (4) matches. Unicode tokenization preserves
+CamelCase components. There is no translation or morphological analysis in this
+local lookup. Ties are broken by full IRI; optional kind filters restrict categories.
 
-BM25 remains available in `lexical` and `hybrid` modes. Lexical
-tokenization extracts Unicode words, applies case folding and adds CamelCase
-components: VectorDatabase → vectordatabase, vector, database. It performs neither
-translation nor morphological analysis. Queries receive the same processing;
-CamelCase boundaries cannot be recovered from a word already supplied in lowercase.
+## Document embeddings
 
-BM25 uses rank-bm25 BM25Plus with k1=1.2, b=0.75 and delta=0.
-A zero delta removes the baseline score for documents without matching terms;
-positive IDF is useful for small ontologies. An exact full IRI match adds 8;
-a case-insensitive exact local-name or label match adds 4, as a single bonus.
-
-Qdrant retrieves neighbors within the same ontology and version, applying the
-category filter before ranking. Up to 50 candidates from each channel are combined
-through RRF: sum of 1/(60 + rank), with rank starting at 1. Candidates present in
-both lists receive both contributions; duplicates within a list count once.
-The final `vector` score is the RRF sum. `hybrid` additionally fuses BM25 and adds
-the exact-match bonus. Raw cosine and BM25 values are not added together.
-RRF combines rankings; it is not a separate cross-encoder reranker.
-
-Ontology hits expose `scores.cosine`, `scores.hyde_cosine` and `scores.rrf` when
-the corresponding channels matched. Non-positive cosine matches are discarded.
-Ties in the final score are broken by full IRI. Candidate counts are bounded;
-`total` refers to the returned
-candidate list, not every possible neighbor in the graph.
-
-Embeddings are produced by a LiteLLM or Sentence Transformers adapter, normalized
-and stored in Qdrant. Empty vectors, zero vectors, non-finite values and incompatible
-dimensions are rejected. Different model identifiers use different collections.
-If the upstream model behind an alias changes, change the alias / model_id and
-rebuild the index, even when the vector dimensions remain the same.
+PDF and web passages use a LiteLLM or Sentence Transformers encoder and Qdrant.
+Query + HyDE results are combined using RRF; this mechanism is not used for OWL.
+Vectors are normalized; empty, zero, non-finite or dimension-incompatible vectors
+are rejected. Different encoder identifiers use separate collections. Changing the
+model behind a proxy alias requires a new identifier and document reindexing.
+Existing legacy `owl_entities_*` collections are unused and are not deleted automatically.
 
 ## Graph context
 
@@ -104,7 +78,7 @@ its cosine score and reports `method=query_vector`.
 Fused search reports `method=query_hyde_rrf`. The hypothesis is not indexed and is
 returned with `hypothesis_is_evidence=false`. Only retrieved chunks can be cited.
 The current implementation uses one hypothetical document, without averaging
-multiple generations. Improved accuracy is not assumed: direct vector / hybrid / HyDE
+multiple generations. Improved accuracy is not assumed: direct document vector / document HyDE
 retrieval still needs comparison on an evaluation question set.
 Method: [Gao et al., ACL 2023](https://aclanthology.org/2023.acl-long.99/).
 

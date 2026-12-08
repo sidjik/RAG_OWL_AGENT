@@ -1,6 +1,6 @@
 # Langfuse tracing
 
-The optional local deployment uses the official Langfuse Python SDK and a
+The local deployment in `compose.yaml` uses the official Langfuse Python SDK and a
 self-hosted Langfuse instance. Open WebUI stays on port **3000**; Langfuse uses
 **3001**. No Langfuse Cloud account is required for this setup.
 
@@ -17,10 +17,10 @@ uv run python scripts/demo.py check
 ```
 
 The setup script generates credentials only when a value is missing. It preserves
-existing credentials, restricts `.env` permissions and never prints secrets. It
-enables `compose.observability.yaml` using `COMPOSE_FILE` in `.env`, so subsequent
-`docker compose` commands use both Compose files automatically. If you already
-have a custom `COMPOSE_FILE`, add `compose.observability.yaml` to that list yourself.
+existing credentials, restricts `.env` permissions and never prints secrets. All
+services are defined in the root `compose.yaml`; no additional Compose file or
+`COMPOSE_FILE` setting is needed. The script also removes the old two-file
+`COMPOSE_FILE` value when upgrading an existing checkout.
 
 Open <http://localhost:3001>. Log in with `LANGFUSE_ADMIN_EMAIL` and
 `LANGFUSE_ADMIN_PASSWORD` from your local `.env`. The organization, demo project
@@ -42,7 +42,7 @@ Each agent request creates an `owl-agent` root observation with:
 - child `agent-model` generations with the model alias and provider token usage;
 - timings and sanitized error classifications.
 
-Tool inputs show prepared arguments after automatic query/HyDE preparation and
+Tool inputs show effective validated arguments after
 page-limit clamping. The original user request remains in the root input. Model
 generation inputs include messages, tool definitions and generation parameters;
 they exclude API keys and connection credentials. Tool status messages distinguish
@@ -97,17 +97,12 @@ the legacy trace-read endpoint is not used.
 For a host Python process, `.env` supplies `http://localhost:3001`. Inside Docker,
 the agent uses `http://langfuse-web:3000`. To use Langfuse Cloud instead, supply its
 project keys and base URL to the process; the same SDK instrumentation applies.
-Do not enable the local Compose override for a cloud-only configuration.
+The bundled Docker agent uses the local instance. A host Python process can use
+a cloud project by setting its base URL and keys in `.env`.
 
-To start the base application without tracing, explicitly select the base file:
-
-```bash
-docker compose -f compose.yaml up -d --no-deps agent
-```
-
-Remove `COMPOSE_FILE` from `.env` and set `LANGFUSE_TRACING_ENABLED=false` for future
-host commands if you no longer want tracing. Avoid deleting Docker volumes unless
-you intend to erase stored data.
+To disable trace export, set `LANGFUSE_TRACING_ENABLED=false` in `.env` and recreate
+the agent with `docker compose up -d --no-deps agent`. Langfuse remains part of the
+Compose stack. Avoid deleting Docker volumes unless you intend to erase stored data.
 
 ## Troubleshooting
 

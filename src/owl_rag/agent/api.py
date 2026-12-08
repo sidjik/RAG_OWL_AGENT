@@ -35,7 +35,6 @@ class ChatRequest(BaseModel):
     temperature: float | None = Field(default=None, ge=0, le=2)
     n: Literal[1] = 1
     ontology_id: str | None = Field(default=None, min_length=1, max_length=128)
-    workspace: str = Field(default="default", pattern=r"^[A-Za-z0-9_-]{1,64}$")
 
     @model_validator(mode="after")
     def validate_history(self):
@@ -135,7 +134,7 @@ def create_app(settings: AgentSettings | None = None, runner: Runner | None = No
             return await app.state.runner.run(
                 history,
                 request.ontology_id or settings.ontology_id,
-                request.workspace,
+                "default",
                 0,
             )
 

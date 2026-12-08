@@ -1,4 +1,4 @@
-"""OWL MCP adapter. Core navigation and lexical retrieval do not require an LLM."""
+"""OWL MCP adapter. Lexical lookup and graph navigation need no LLM or Qdrant."""
 
 import argparse
 from functools import partial
@@ -8,8 +8,7 @@ import anyio
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 
-from owl_rag.common.config import configured_store
-from owl_rag.common.models import ContextOptions, Direction, Kind, SearchMode
+from owl_rag.common.models import ContextOptions, Direction, Kind
 from owl_rag.ontology.graph import Ontology
 from owl_rag.ontology.service import OntologyService
 
@@ -64,21 +63,16 @@ def create_server(service: OntologyService, host: str = "127.0.0.1", port: int =
         ontology_id: str,
         query: str,
         kind: Kind = "all",
-        mode: SearchMode = "lexical",
         offset: int = 0,
         limit: int = 20,
-        hypothesis: str | None = None,
     ) -> dict[str, Any]:
-        """Find entities using lexical, vector or hybrid search.
+        """Resolve concrete technology/class names or full IRIs using lexical lookup.
 
-        In vector mode, optional hypothesis text adds a second dense channel fused by RRF.
-        Generate it outside this server; it is a search aid, never asserted RDF evidence.
-        Hybrid additionally includes BM25; lexical needs no embeddings.
+        Use document RAG to select technologies first, then resolve their names here.
+        No embeddings, HyDE generation or external model calls are used by this tool.
         """
         return await anyio.to_thread.run_sync(
-            partial(
-                service.search_entities, ontology_id, query, kind, mode, offset, limit, hypothesis
-            )
+            partial(service.search_entities, ontology_id, query, kind, offset, limit)
         )
 
     @server.tool(annotations=READ)
@@ -86,18 +80,15 @@ def create_server(service: OntologyService, host: str = "127.0.0.1", port: int =
         ontology_id: str,
         query: str,
         kind: Kind = "all",
-        mode: SearchMode = "lexical",
         seed_limit: int = 3,
         max_depth: int = 2,
         max_nodes: int = 50,
         max_statements: int = 100,
         direction: Direction = "both",
-        hypothesis: str | None = None,
     ) -> dict[str, Any]:
-        """Search for seeds, then traverse their asserted graph within explicit budgets.
+        """Resolve concrete names with lexical search, then traverse their asserted graph.
 
-        Vector mode supports query + optional HyDE hypothesis fused by RRF, without BM25.
-        Hypothesis text is never stored or treated as graph evidence.
+        Use names discovered in document RAG, not the complete architecture question.
         """
         options = ContextOptions(
             seed_limit=seed_limit,
@@ -107,7 +98,7 @@ def create_server(service: OntologyService, host: str = "127.0.0.1", port: int =
             direction=direction,
         )
         return await anyio.to_thread.run_sync(
-            partial(service.retrieve_context, ontology_id, query, kind, mode, options, hypothesis)
+            partial(service.retrieve_context, ontology_id, query, kind, options)
         )
 
     return server
@@ -121,7 +112,6 @@ def main() -> None:
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8001)
     args = parser.parse_args()
-    store = None
     try:
         docs = []
         for argument in args.ontology:
@@ -129,14 +119,10 @@ def main() -> None:
             if not separator or not path:
                 raise ValueError("--ontology must use the form ID=PATH")
             docs.append(Ontology.load(identifier, path, args.format))
-        store = configured_store("owl_entities")
-        service = OntologyService(docs, store)
+        service = OntologyService(docs)
         create_server(service, args.host, args.port).run(transport=args.transport)
     except (ValueError, OSError) as exc:
         parser.exit(2, f"owl-mcp: {exc}\n")
-    finally:
-        if store:
-            store.client.close()
 
 
 if __name__ == "__main__":

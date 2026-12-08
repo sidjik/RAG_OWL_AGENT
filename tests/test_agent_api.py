@@ -77,7 +77,7 @@ async def test_models_auth_scope_and_nonstream_response():
         assert result.json()["trace_id"] == "1" * 32
         history, ontology_id, workspace = runner.calls[0]
         assert history[0]["role"] == "user"
-        assert ontology_id == "selected" and workspace == "research"
+        assert ontology_id == "selected" and workspace == "default"
 
 
 async def test_streaming_completion_and_sanitized_errors():
@@ -114,7 +114,6 @@ async def test_request_validation_before_runner_calls():
         for body in (
             {"messages": []},
             {"messages": [{"role": "assistant", "content": "no user message"}]},
-            {"messages": [{"role": "user", "content": "x"}], "workspace": "../bad"},
             {"messages": [{"role": "user", "content": "x" * 16001}]},
         ):
             assert (await client.post("/v1/chat/completions", json=body)).status_code == 422

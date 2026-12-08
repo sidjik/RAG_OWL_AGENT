@@ -41,8 +41,9 @@ to show input/output panels; metadata-only traces are the default.
 
 Use the diagram in the [README](../README.md#target-architecture). Explain:
 
-- RDFLib stores asserted ontology triples. Qdrant stores searchable descriptions
-  of ontology entities and chunks from external documents.
+- RDFLib stores asserted ontology triples and OWL lookup is lexical. Qdrant stores
+  PDF/web document chunks only. Document research identifies technologies first;
+  the agent then checks their concrete names and relationships in OWL.
 - OWL MCP exposes graph navigation independently of the agent. Knowledge MCP
   exposes PDF/web retrieval and optional web ingestion.
 - LiteLLM owns upstream model configuration; the agent sees model aliases.
