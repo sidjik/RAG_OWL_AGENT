@@ -1,0 +1,60 @@
+name: Deploy production
+
+on:
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+    environment: production
+    timeout-minutes: 60
+    steps:
+      - name: Update application on the server
+        env:
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ -z "${DEPLOY_PATH:-}" ]]; then
+            echo "Set DEPLOY_PATH in the production Environment variables."
+            exit 1
+          fi
+
+          cd "$DEPLOY_PATH"
+          git pull --ff-only origin master
+          git lfs pull
+
+          compose=(docker compose -f compose.yaml -f compose.caddy.yaml)
+
+          # Refresh registry images. Application services are built from the repo below.
+          "${compose[@]}" pull \
+            ollama litellm qdrant open-webui \
+            langfuse-web langfuse-worker langfuse-postgres \
+            langfuse-clickhouse langfuse-redis langfuse-minio caddy
+
+          "${compose[@]}" config --quiet
+          "${compose[@]}" up -d --build --remove-orphans
+
+          # Wait for the agent's readiness endpoint before reporting success.
+          for attempt in {1..120}; do
+            if curl --fail --silent http://127.0.0.1:8000/health/ready >/dev/null; then
+              echo "Deployment is ready."
+              exit 0
+            fi
+            sleep 5
+          done
+
+          "${compose[@]}" ps
+          "${compose[@]}" logs --tail=100 agent owl-mcp knowledge-mcp
+          echo "Agent did not become ready within 10 minutes."
+          exit 1
