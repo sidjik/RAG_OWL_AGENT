@@ -145,6 +145,15 @@ and optional provider endpoints in that YAML file. Add provider keys and a Tavil
 key to your local `.env`. See the
 [Docker setup guide](docs/docker.md) for detailed instructions.
 
+### Server deployment
+
+The `Deploy production` GitHub Actions workflow deploys pushes to `master` using a
+self-hosted runner on the server. Set the `DEPLOY_PATH` variable in the GitHub
+`production` environment to the server's repository checkout. The runner user needs
+Git LFS and Docker Compose access; keep the server's `.env` in that checkout and
+out of Git. The workflow refreshes registry images, builds the application services,
+and checks the agent readiness endpoint.
+
 ```bash
 uv run python scripts/setup_observability.py
 docker compose config --quiet
