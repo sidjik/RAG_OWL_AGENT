@@ -13,7 +13,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  tests:
+    name: Run test suite
+    uses: ./.github/workflows/tests.yml
+
   deploy:
+    needs: tests
     runs-on: self-hosted
     environment: production
     timeout-minutes: 60
