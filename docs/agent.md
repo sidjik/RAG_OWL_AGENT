@@ -34,6 +34,14 @@ follow-up and autocomplete generation are disabled so background requests do not
 trigger retrieval or web ingestion. Compose environment settings are reapplied at
 startup rather than being overridden by saved connection settings.
 
+Set `WEBUI_NAME` in `.env` to change the app name shown by Open WebUI; it defaults
+to `OWL GraphRAG` and Open WebUI appends its own name in parentheses. To use the
+project mark at [assets/owl-graphrag-mark.svg](../assets/owl-graphrag-mark.svg) as
+the assistant icon, upload it through Open WebUI's built-in model settings for
+`owl-agent`; Open WebUI does not provide an environment variable for
+replacing its application logo. Recreate the service after changing the name:
+`docker compose up -d --force-recreate open-webui`.
+
 ## Request flow
 
 1. Validate the text conversation, bind the selected ontology, and use the `default` document workspace.

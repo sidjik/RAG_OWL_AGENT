@@ -268,21 +268,8 @@ class AgentResult(BaseModel):
     trace_id: str | None = None
 
 
-def wants_sources(question: str) -> bool:
-    """Keep readable references by default; honor an explicit request to omit them."""
-    if re.search(
-        r"without (?:sources|citations|references)|no (?:sources|citations)|"
-        r"do not (?:cite|include sources)|без (?:ссыл|источ)|"
-        r"не (?:добавляй|указывай|нужны) (?:ссыл|источ)",
-        question,
-        re.IGNORECASE,
-    ):
-        return False
-    return True
-
-
 def finish_answer(
-    draft: str, sources: list[dict], include_sources: bool = True, truncated: bool = False
+    draft: str, sources: list[dict], truncated: bool = False
 ) -> tuple[str, list[dict]]:
     if not sources:
         return (
@@ -305,9 +292,6 @@ def finish_answer(
             else "The answer reached its length limit. Narrow the question or ask to continue."
         )
         draft += "\n\n" + warning
-    if not include_sources:
-        draft = re.sub(r"[ \t]*\[S\d+\]", "", draft)
-        return draft.strip(), selected
     lines: list[str] = []
     numbers: dict[str, int] = {}
     pages: dict[tuple, int] = {}
@@ -596,11 +580,9 @@ class AgentRunner:
         state = await graph.compile().ainvoke(
             initial, {"recursion_limit": settings.max_steps * 2 + 4}
         )
-        question = next(m["content"] for m in reversed(messages) if m["role"] == "user")
         answer, sources = finish_answer(
             state["draft"],
             ledger.entries,
-            wants_sources(question),
             state["finish_reason"] == "length",
         )
         return AgentResult(
