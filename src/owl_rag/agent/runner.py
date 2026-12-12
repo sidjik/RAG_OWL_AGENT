@@ -269,7 +269,10 @@ class AgentResult(BaseModel):
 
 
 def finish_answer(
-    draft: str, sources: list[dict], truncated: bool = False
+    draft: str,
+    sources: list[dict],
+    truncated: bool = False,
+    include_sources: bool = True,
 ) -> tuple[str, list[dict]]:
     if not sources:
         return (
@@ -280,6 +283,10 @@ def finish_answer(
     draft = normalize_citations(remove_source_sections(draft), valid)
     draft = re.sub(r"\bsha256:[0-9a-f]{64}\b", "", draft, flags=re.IGNORECASE)
     draft = re.sub(r"\[(S\d+)\]", lambda match: match[0] if match[1] in valid else "", draft)
+    if not include_sources:
+        draft = re.sub(r"\[(?:S\d+|\d+)\]", "", draft)
+        draft = re.sub(r"[ \t]{2,}", " ", draft)
+        draft = re.sub(r"[ \t]+([.,;:!?])", r"\1", draft)
     cited = set(re.findall(r"\[(S\d+)\]", draft))
     selected = [s for s in sources if s["id"] in cited] if cited else sources
     if truncated:
@@ -324,9 +331,23 @@ def finish_answer(
             label += " — related documentation"
         page = f", page {source['page']}" if source.get("page") else ""
         lines.append(f"{number}. {label}{page}")
+    if not include_sources:
+        return draft.strip(), sources
     draft = re.sub(r"\[(S\d+)\]", lambda m: f"[{numbers[m[1]]}]", draft)
     draft = re.sub(r"(\[\d+\])(?:[ \t]*\1)+", r"\1", draft)
     return draft.strip() + "\n\nSources:\n" + "\n".join(lines), selected
+
+
+def wants_sources(question: str) -> bool:
+    """Default to visible citations unless the user explicitly opts out."""
+    opt_out = re.compile(
+        r"\b(?:without|no|don't|do not|skip|omit|exclude|avoid)\b"
+        r".{0,48}\b(?:sources?|citations?|references?|links?)\b"
+        r"|\b(?:без|не добавляй|не указывай|не цитируй|убери)\b"
+        r".{0,48}\b(?:источник\w*|ссылк\w*|цитат\w*)\b",
+        re.IGNORECASE | re.DOTALL,
+    )
+    return opt_out.search(question) is None
 
 
 class AgentRunner:
@@ -584,6 +605,16 @@ class AgentRunner:
             state["draft"],
             ledger.entries,
             state["finish_reason"] == "length",
+            include_sources=wants_sources(
+                next(
+                    (
+                        message["content"]
+                        for message in reversed(messages)
+                        if message["role"] == "user"
+                    ),
+                    "",
+                )
+            ),
         )
         return AgentResult(
             answer=answer,
