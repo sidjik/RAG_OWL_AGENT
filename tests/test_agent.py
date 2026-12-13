@@ -6,17 +6,12 @@ import litellm
 import pytest
 from mcp.shared.memory import create_connected_server_and_client_session
 
+from owl_rag.agent.answer import finish_answer, wants_sources
 from owl_rag.agent.mcp import MCPToolbox, ToolFailure
-from owl_rag.agent.runner import (
-    AgentRunner,
-    LiteLLMChat,
-    Sources,
-    Turn,
-    bounded_data,
-    finish_answer,
-    wants_sources,
-)
+from owl_rag.agent.model import LiteLLMChat, Turn
+from owl_rag.agent.runner import AgentRunner
 from owl_rag.agent.settings import AgentSettings
+from owl_rag.agent.sources import Sources, bounded_data
 from owl_rag.knowledge.server import create_server as create_knowledge_server
 from owl_rag.knowledge.service import KnowledgeService
 from owl_rag.knowledge.web import WebPage

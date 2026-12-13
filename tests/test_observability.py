@@ -10,7 +10,8 @@ from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
 from owl_rag.agent.mcp import MCPToolbox
-from owl_rag.agent.runner import AgentRunner, LiteLLMChat, Turn
+from owl_rag.agent.model import LiteLLMChat, Turn
+from owl_rag.agent.runner import AgentRunner
 from owl_rag.agent.settings import AgentSettings
 from owl_rag.common import observability
 from owl_rag.knowledge.server import create_server as knowledge_server

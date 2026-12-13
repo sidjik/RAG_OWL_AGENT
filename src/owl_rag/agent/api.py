@@ -15,7 +15,9 @@ from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field, model_validator
 
-from owl_rag.agent.runner import AgentResult, AgentRunner, LiteLLMChat
+from owl_rag.agent.answer import AgentResult
+from owl_rag.agent.model import LiteLLMChat
+from owl_rag.agent.runner import AgentRunner
 from owl_rag.agent.settings import AgentSettings
 from owl_rag.common.observability import shutdown_tracing, tracing_client
 

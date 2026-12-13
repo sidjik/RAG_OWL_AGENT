@@ -2,8 +2,8 @@ import asyncio
 
 import httpx
 
+from owl_rag.agent.answer import AgentResult
 from owl_rag.agent.api import create_app
-from owl_rag.agent.runner import AgentResult
 from owl_rag.agent.settings import AgentSettings
 
 

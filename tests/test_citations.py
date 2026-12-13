@@ -1,7 +1,8 @@
 import pytest
 
+from owl_rag.agent.answer import finish_answer
 from owl_rag.agent.citations import normalize_citations
-from owl_rag.agent.runner import Sources, finish_answer
+from owl_rag.agent.sources import Sources
 
 
 @pytest.mark.parametrize("marker", ["【S2‑S6】", "[S2-S6]", "[S2–S6]", "[S2, S3; S4-S6]"])
