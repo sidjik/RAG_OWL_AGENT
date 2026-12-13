@@ -122,6 +122,10 @@ class MCPToolbox:
 
     async def call(self, name: str, arguments: dict[str, Any]) -> dict:
         arguments = self.validate_arguments(name, arguments)
+        return await self._call_validated(name, arguments)
+
+    async def _call_validated(self, name: str, arguments: dict[str, Any]) -> dict:
+        """Call already-validated arguments after the runner reserves quotas."""
         spec = self.specs[name]
         if spec.server == "owl" and spec.remote_name != "list_ontologies":
             arguments["ontology_id"] = self.ontology_id

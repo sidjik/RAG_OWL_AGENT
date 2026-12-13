@@ -106,7 +106,6 @@ class KnowledgeService:
         source_type: str,
         hypothesis: str | None = None,
     ):
-        validate_search(workspace, limit, source_type)
         scope = {"workspace": workspace}
         if source_type != "all":
             scope["source_type"] = source_type

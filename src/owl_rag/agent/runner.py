@@ -442,11 +442,6 @@ class AgentRunner:
         async def execute_tool(name: str, arguments: dict, span=None) -> dict:
             nonlocal web_calls
             arguments = toolbox.validate_arguments(name, arguments)
-            if len(trace) >= settings.max_tool_calls or spent >= settings.total_tool_chars - 512:
-                return {
-                    "error": "Tool budget exhausted; finish with existing evidence",
-                    "error_type": "tool_budget",
-                }
             if name == "knowledge__web_search_and_index":
                 if web_calls >= settings.max_web_searches:
                     return {"error": "Web search budget exhausted", "error_type": "web_budget"}
@@ -477,7 +472,7 @@ class AgentRunner:
             observation: dict[str, Any]
             try:
                 async with asyncio.timeout(settings.call_timeout):
-                    data = await toolbox.call(name, arguments)
+                    data = await toolbox._call_validated(name, arguments)
                 if research_reserved and not data.get("web_attempted"):
                     web_calls -= 1
                 budget = min(settings.tool_chars, settings.total_tool_chars - spent)
