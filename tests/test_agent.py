@@ -399,7 +399,7 @@ async def test_litellm_chat_contract_and_finalization(monkeypatch):
 
     monkeypatch.setattr(litellm, "acompletion", complete)
     chat = LiteLLMChat(AgentSettings(llm_api_key=test_key))
-    assert (await chat.complete([{"role": "user", "content": "q"}], [], None)).content == "Answer"
+    assert (await chat.complete([{"role": "user", "content": "q"}], [])).content == "Answer"
 
 
 async def test_litellm_chat_preserves_tool_calls(monkeypatch):
@@ -431,7 +431,7 @@ async def test_litellm_chat_preserves_tool_calls(monkeypatch):
 
     monkeypatch.setattr(litellm, "acompletion", complete)
     chat = LiteLLMChat(AgentSettings())
-    turn = await chat.complete([{"role": "user", "content": "q"}], [tool], 0.2)
+    turn = await chat.complete([{"role": "user", "content": "q"}], [tool])
     assert turn.tool_calls[0].function.name == "owl__get_entity"
     with pytest.raises(ValueError, match="finalization"):
         # A model must not escape the application's last-step tool restriction.
@@ -439,7 +439,7 @@ async def test_litellm_chat_preserves_tool_calls(monkeypatch):
             return litellm.ModelResponse(choices=[{"message": turn.model_dump()}])
 
         monkeypatch.setattr(litellm, "acompletion", unexpected_tools)
-        await chat.complete([{"role": "user", "content": "q"}], [], None)
+        await chat.complete([{"role": "user", "content": "q"}], [])
 
 
 @pytest.mark.parametrize("recovered", [True, False])
@@ -463,10 +463,10 @@ async def test_empty_provider_turn_is_retried_once_without_replaying_tools(
         else []
     )
     if recovered:
-        assert (await chat.complete(messages, tools, None)).content == "Recovered answer"
+        assert (await chat.complete(messages, tools)).content == "Recovered answer"
     else:
         with pytest.raises(ValueError, match="empty assistant turn"):
-            await chat.complete(messages, tools, None)
+            await chat.complete(messages, tools)
     assert len(calls) == 2
     assert messages == [{"role": "user", "content": "q"}]
     assert calls[1]["messages"][:-1] == messages
@@ -491,7 +491,7 @@ async def test_empty_filtered_turn_is_not_retried(monkeypatch):
 
     monkeypatch.setattr(litellm, "acompletion", complete)
     with pytest.raises(ValueError, match="visible answer"):
-        await LiteLLMChat(AgentSettings()).complete([], [], None)
+        await LiteLLMChat(AgentSettings()).complete([], [])
     assert calls == 1
 
 
