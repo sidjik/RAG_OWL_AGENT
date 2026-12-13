@@ -154,33 +154,26 @@ Example request body:
 {
   "model": "owl-agent",
   "messages": [{"role": "user", "content": "What is the parent of Computer?"}],
-  "stream": false,
   "ontology_id": "demo"
 }
 ```
 
-Supported fields are `model`, plain-text `messages`, `stream`, `temperature`,
-`n=1`, and the `ontology_id` extension. Document retrieval always uses the
-`default` workspace. The model defaults to
-`owl-agent`. Client temperature values are accepted for compatibility but overridden
-with 0; generation always uses seed 42. Embedding calls do not use sampling parameters.
+Supported fields are `model`, plain-text `messages`, `n=1`, and the
+`ontology_id` extension. Responses are returned as JSON after the agent finishes;
+SSE streaming is not supported. Document retrieval always uses the `default`
+workspace. The model defaults to `owl-agent`. Generation uses temperature 0 and
+seed 42. Embedding calls do not use sampling parameters.
 A conversation may contain up to 80 messages, 16000 characters per
 message and 64000 input characters in total. Client system messages are treated
 as untrusted user context. Images, audio and client-defined tool execution are
 outside this API subset. Output token limits are controlled by the server.
 
-A non-streaming response includes the standard assistant message plus `sources`,
+The JSON response includes the standard assistant message plus `sources`,
 `tool_trace` and `model_steps`. Sources contain retained RDF evidence or retrieved
 document passages. The tool trace contains execution status, not hidden reasoning.
 No aggregate token-usage counter is reported in the chat response. When tracing is
-enabled, answer-model generation usage is recorded in Langfuse. JSON responses and
-the final SSE event also include an optional `trace_id` for lookup.
-
-With `stream=true`, the API sends SSE keepalives while the agent works, then emits
-the final grounded answer in chunks and terminates with `[DONE]`. Intermediate
-drafts and provider tokens are not streamed. Stream failures are reported as an
-in-band error frame; other failures use sanitized HTTP errors. Disconnecting a
-stream cancels the request task and closes its MCP sessions.
+enabled, answer-model generation usage is recorded in Langfuse. JSON responses
+include an optional `trace_id` for lookup.
 
 PDF ingestion from the local manifest is implemented. Open WebUI attachments are
 not ingested into this library automatically. Optional [Langfuse tracing](observability.md)

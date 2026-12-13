@@ -2,11 +2,8 @@
 
 import argparse
 import asyncio
-import contextlib
 import hmac
-import json
 import time
-from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Annotated, Literal, Protocol
 from uuid import uuid4
@@ -14,7 +11,7 @@ from uuid import uuid4
 import litellm
 import uvicorn
 from fastapi import Depends, FastAPI, HTTPException
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field, model_validator
 
@@ -31,8 +28,6 @@ class Message(BaseModel):
 class ChatRequest(BaseModel):
     model: str = "owl-agent"
     messages: list[Message] = Field(min_length=1, max_length=80)
-    stream: bool = False
-    temperature: float | None = Field(default=None, ge=0, le=2)
     n: Literal[1] = 1
     ontology_id: str | None = Field(default=None, min_length=1, max_length=128)
 
@@ -53,7 +48,6 @@ class Runner(Protocol):
         messages: list[dict],
         ontology_id: str,
         workspace: str,
-        temperature: float | None = None,
     ) -> AgentResult: ...
 
 
@@ -135,7 +129,6 @@ def create_app(settings: AgentSettings | None = None, runner: Runner | None = No
                 history,
                 request.ontology_id or settings.ontology_id,
                 "default",
-                0,
             )
 
     @app.post("/v1/chat/completions", dependencies=[Depends(authorize)])
@@ -144,12 +137,6 @@ def create_app(settings: AgentSettings | None = None, runner: Runner | None = No
             raise HTTPException(404, "Unknown agent model")
         identifier = "chatcmpl-" + uuid4().hex
         created = int(time.time())
-        if request.stream:
-            return StreamingResponse(
-                stream_completion(run(request), identifier, created, settings.public_model),
-                media_type="text/event-stream",
-                headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
-            )
         try:
             result = await run(request)
         except TimeoutError as exc:
@@ -177,55 +164,6 @@ def create_app(settings: AgentSettings | None = None, runner: Runner | None = No
         }
 
     return app
-
-
-async def stream_completion(
-    awaitable, identifier: str, created: int, model: str
-) -> AsyncIterator[str]:
-    """Keep SSE alive during retrieval, then deliver the final grounded answer in chunks."""
-    task = asyncio.create_task(awaitable)
-
-    def chunk(delta: dict, finish_reason=None, **extra) -> str:
-        return (
-            "data: "
-            + json.dumps(
-                {
-                    "id": identifier,
-                    "object": "chat.completion.chunk",
-                    "created": created,
-                    "model": model,
-                    "choices": [{"index": 0, "delta": delta, "finish_reason": finish_reason}],
-                    **extra,
-                },
-                ensure_ascii=False,
-            )
-            + "\n\n"
-        )
-
-    try:
-        yield chunk({"role": "assistant"})
-        while not task.done():
-            done, _ = await asyncio.wait({task}, timeout=10)
-            if not done:
-                yield ": working\n\n"
-        result = await task
-        for start in range(0, len(result.answer), 256):
-            yield chunk({"content": result.answer[start : start + 256]})
-        yield chunk(
-            {},
-            result.finish_reason,
-            sources=result.sources,
-            tool_trace=result.tools,
-            trace_id=result.trace_id,
-        )
-    except Exception:
-        yield 'data: {"error":{"message":"Agent request failed; check service configuration"}}\n\n'
-    finally:
-        if not task.done():
-            task.cancel()
-        with contextlib.suppress(asyncio.CancelledError, Exception):
-            await task
-    yield "data: [DONE]\n\n"
 
 
 def main() -> None:

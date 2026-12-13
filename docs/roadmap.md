@@ -18,11 +18,11 @@ sources isolated.
 - LangGraph ReAct through LiteLLM, with tool discovery from both MCP servers.
 - Limits on steps, timeouts, web page counts and result sizes.
 - Treat external text as data and retain source provenance in answers.
-- FastAPI: compatible chat API and streaming responses for Open WebUI.
+- FastAPI: compatible JSON chat API for Open WebUI.
 - Add Open WebUI and the agent to Compose; verify question → tools → answer.
 
 Implemented: scoped MCP discovery, a bounded LangGraph loop, source references,
-authenticated text chat API, SSE delivery and Open WebUI wiring in Compose.
+authenticated text chat API and Open WebUI wiring in Compose.
 Tests cover real MCP sessions, HTTP transports and a controlled model endpoint.
 Configured live providers have been exercised for chat, embeddings, HyDE and Tavily.
 These checks establish integration, not factual correctness of arbitrary answers.

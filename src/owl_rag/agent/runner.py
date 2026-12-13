@@ -39,9 +39,7 @@ class Turn(BaseModel):
 
 
 class ChatModel(Protocol):
-    async def complete(
-        self, messages: list[dict], tools: list[dict], temperature: float | None
-    ) -> Turn: ...
+    async def complete(self, messages: list[dict], tools: list[dict]) -> Turn: ...
 
 
 class EmptyAssistantTurn(ValueError):
@@ -55,11 +53,11 @@ class LiteLLMChat:
             settings.llm_base_url, settings.model, settings.llm_api_key, settings.call_timeout
         )
 
-    async def complete(self, messages, tools, temperature=None) -> Turn:
+    async def complete(self, messages, tools) -> Turn:
         attempt_messages = messages
         for attempt in range(2):
             try:
-                return await self._complete_once(attempt_messages, tools, temperature, attempt)
+                return await self._complete_once(attempt_messages, tools, attempt)
             except EmptyAssistantTurn:
                 if attempt:
                     raise
@@ -84,7 +82,7 @@ class LiteLLMChat:
                 ]
         raise AssertionError("Unreachable")
 
-    async def _complete_once(self, messages, tools, temperature, attempt) -> Turn:
+    async def _complete_once(self, messages, tools, attempt) -> Turn:
         parameters = {
             "messages": messages,
             "max_tokens": self.settings.max_tokens,
@@ -365,7 +363,6 @@ class AgentRunner:
         messages: list[dict],
         ontology_id: str,
         workspace: str,
-        temperature: float | None = None,
     ) -> AgentResult:
         with observation(
             "owl-agent",
@@ -375,7 +372,7 @@ class AgentRunner:
         ) as span:
             async with asyncio.timeout(self.settings.request_timeout):
                 async with self.connector(self.settings, ontology_id, workspace) as toolbox:
-                    result = await self._run(toolbox, messages, temperature)
+                    result = await self._run(toolbox, messages)
             if span:
                 span.update(
                     output=trace_content(result.answer),
@@ -390,7 +387,7 @@ class AgentRunner:
                 result.trace_id = span.trace_id
             return result
 
-    async def _run(self, toolbox: MCPToolbox, messages, temperature) -> AgentResult:
+    async def _run(self, toolbox: MCPToolbox, messages) -> AgentResult:
         settings = self.settings
         ledger = Sources()
         trace: list[dict] = []
@@ -552,7 +549,7 @@ class AgentRunner:
                     },
                 ]
             definitions = [] if final else [spec.definition() for spec in toolbox.specs.values()]
-            turn = await self.model.complete(history, definitions, 0)
+            turn = await self.model.complete(history, definitions)
             if final and turn.tool_calls:
                 raise ValueError("Model returned tool calls after the finalization limit")
             assistant: dict[str, Any] = {"role": "assistant", "content": turn.content}

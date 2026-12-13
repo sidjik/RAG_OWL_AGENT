@@ -1,5 +1,4 @@
 import asyncio
-import json
 
 import httpx
 
@@ -32,7 +31,7 @@ class Runner:
         )
 
 
-async def test_length_finish_reason_in_json_and_sse():
+async def test_length_finish_reason_in_json():
     runner = Runner()
     runner.finish_reason = "length"
     app = create_app(AgentSettings(), runner)
@@ -42,13 +41,6 @@ async def test_length_finish_reason_in_json_and_sse():
         body = {"messages": [{"role": "user", "content": "Computer?"}]}
         response = await client.post("/v1/chat/completions", json=body)
         assert response.json()["choices"][0]["finish_reason"] == "length"
-        response = await client.post("/v1/chat/completions", json={**body, "stream": True})
-        frames = [
-            json.loads(line[6:])
-            for line in response.text.splitlines()
-            if line.startswith("data: ") and line != "data: [DONE]"
-        ]
-        assert frames[-1]["choices"][0]["finish_reason"] == "length"
 
 
 async def test_models_auth_scope_and_nonstream_response():
@@ -80,27 +72,15 @@ async def test_models_auth_scope_and_nonstream_response():
         assert ontology_id == "selected" and workspace == "default"
 
 
-async def test_streaming_completion_and_sanitized_errors():
+async def test_sanitized_errors():
     runner = Runner()
     app = create_app(AgentSettings(), runner)
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app), base_url="http://test"
     ) as client:
-        body = {"messages": [{"role": "user", "content": "Computer?"}], "stream": True}
-        response = await client.post("/v1/chat/completions", json=body)
-        assert response.headers["content-type"].startswith("text/event-stream")
-        frames = [line[6:] for line in response.text.splitlines() if line.startswith("data: ")]
-        assert frames[-1] == "[DONE]"
-        events = [json.loads(frame) for frame in frames[:-1]]
-        assert events[0]["choices"][0]["delta"]["role"] == "assistant"
-        assert events[-1]["choices"][0]["finish_reason"] == "stop"
-        assert events[-1]["sources"][0]["id"] == "S1"
-        assert events[-1]["trace_id"] == "1" * 32
+        body = {"messages": [{"role": "user", "content": "Computer?"}]}
         runner.fail = True
         assert (await client.get("/health/ready")).status_code == 503
-        response = await client.post("/v1/chat/completions", json=body)
-        assert '"error"' in response.text and "sensitive upstream detail" not in response.text
-        body["stream"] = False
         response = await client.post("/v1/chat/completions", json=body)
         assert response.status_code == 502 and "sensitive upstream detail" not in response.text
 
